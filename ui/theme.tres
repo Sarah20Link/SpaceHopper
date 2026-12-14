@@ -1,0 +1,112 @@
+[gd_resource type="Theme" load_steps=14 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Lato-Regular.ttf" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/Lato-Bold.ttf" id="2"]
+[ext_resource type="Texture2D" path="res://assets/generated/ui/panel.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/generated/ui/button.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/generated/ui/button_pressed.png" id="5"]
+
+[sub_resource type="StyleBoxTexture" id="panel"]
+texture = ExtResource("3")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="btn"]
+texture = ExtResource("4")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxTexture" id="btn_down"]
+texture = ExtResource("5")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="btn_off"]
+texture = ExtResource("4")
+modulate_color = Color(0.55, 0.55, 0.6, 0.7)
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[sub_resource type="StyleBoxFlat" id="bar_bg"]
+bg_color = Color(0.031, 0.047, 0.133, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.184, 0.384, 0.804, 1)
+
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+bg_color = Color(0.161, 0.741, 0.859, 1)
+
+[sub_resource type="StyleBoxFlat" id="slider_bg"]
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.031, 0.047, 0.133, 1)
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 10
+Panel/styles/panel = SubResource("panel")
+PanelContainer/styles/panel = SubResource("panel")
+Button/colors/font_color = Color(0.969, 0.953, 0.89, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.639, 0.898, 0.933, 1)
+Button/colors/font_disabled_color = Color(0.608, 0.678, 0.82, 1)
+Button/constants/h_separation = 4
+Button/font_sizes/font_size = 12
+Button/fonts/font = ExtResource("2")
+Button/styles/normal = SubResource("btn")
+Button/styles/hover = SubResource("btn")
+Button/styles/pressed = SubResource("btn_down")
+Button/styles/disabled = SubResource("btn_off")
+Button/styles/focus = SubResource("none")
+Label/colors/font_color = Color(0.969, 0.953, 0.89, 1)
+Label/colors/font_shadow_color = Color(0.031, 0.047, 0.133, 0.8)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 1
+Label/font_sizes/font_size = 10
+Heading/base_type = &"Label"
+Heading/colors/font_color = Color(0.639, 0.898, 0.933, 1)
+Heading/font_sizes/font_size = 13
+Heading/fonts/font = ExtResource("2")
+Warn/base_type = &"Label"
+Warn/colors/font_color = Color(0.91, 0.576, 0.208, 1)
+Hint/base_type = &"Label"
+Hint/colors/font_color = Color(0.608, 0.678, 0.82, 1)
+Hint/font_sizes/font_size = 9
+Title/base_type = &"Label"
+Title/colors/font_color = Color(0.969, 0.953, 0.89, 1)
+Title/font_sizes/font_size = 36
+Title/fonts/font = ExtResource("2")
+ProgressBar/styles/background = SubResource("bar_bg")
+ProgressBar/styles/fill = SubResource("bar_fill")
+ProgressBar/font_sizes/font_size = 10
+HSlider/styles/slider = SubResource("slider_bg")
+HSlider/styles/grabber_area = SubResource("bar_fill")
+HSlider/styles/grabber_area_highlight = SubResource("bar_fill")
