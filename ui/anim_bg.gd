@@ -9,6 +9,7 @@ const STARS := 16
 var _layers: Array[TextureRect] = []
 var _vels: Array[Vector2] = [Vector2(-5, -1), Vector2(-11, -2)]
 var _offs: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+var rush := 0.0  # extra downward scroll in px/s (the intro launch uses it for a sense of climbing)
 
 
 func _ready() -> void:
@@ -39,7 +40,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	for i in _layers.size():
-		_offs[i] += _vels[i] * delta
+		_offs[i] += (_vels[i] - Vector2(0, rush * (0.5 + i * 0.5))) * delta
 		_offs[i] = Vector2(wrapf(_offs[i].x, 0.0, TILE.x), wrapf(_offs[i].y, 0.0, TILE.y))
 		_layers[i].size = size + TILE
 		_layers[i].position = -_offs[i]

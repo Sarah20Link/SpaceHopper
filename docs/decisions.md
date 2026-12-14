@@ -27,3 +27,4 @@ Format: date — decision — why. (P) = proposed, awaiting approval.
 - 2026-12-14 — User has no Android phone. Real-device testing via a borrowed phone (sideloaded APK) or a cheap test phone later (spend needs approval); emulator meanwhile. Multi-touch unverified until then.
 - 2026-12-14 — Tuning rule refined: economy values in `data/balance.tres`; per-entity combat tuning as `@export` on its script (inspector-editable, no refactor).
 - 2026-12-14 — **Before first public release:** pickup ids must become stable names in the map (not cell coordinates), or the map frozen, so saves don't re-collect after map edits.
+- 2026-12-14 — Style taste test: A+C pack in assets/style_ac (same ids/paths as generated, so no manifest entries), only used by the 'Android AC' build. Delete the pack if B+ stays.
