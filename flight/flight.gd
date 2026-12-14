@@ -67,6 +67,7 @@ var _last_tap_time := -1.0
 var _last_tap_pos := Vector2.ZERO
 var _ship: Area2D
 var _in_dark := false
+const DARK_TINT := Color(0.78, 0.6, 1.0)
 var _hull_bar: ProgressBar
 var _shield_bar: ProgressBar
 var _rp_label: Label
@@ -345,6 +346,8 @@ func _update_dark(delta: float) -> void:
 			_in_dark = true
 	if _in_dark:
 		gs.shield = maxf(gs.shield - route.dark_drain * delta, 0.0)
+	var tint := DARK_TINT if _in_dark else Color.WHITE  # tells the player the cloud is acting on them
+	_ship.modulate = Color(tint, _ship.modulate.a)
 
 
 func _move_ship(delta: float) -> void:

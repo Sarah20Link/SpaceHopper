@@ -39,6 +39,9 @@ func _ready() -> void:
 	root.add_child(back)
 
 
+const HAZARD_HINTS := {"Dark matter": " - slows you, drains shield", "Weavers": " - shoot back"}
+
+
 func _card(r: RouteData) -> Control:
 	var bonus := GameState.balance.rp_arrival_bonus
 	var stats := GameState.ship_stats()
@@ -52,7 +55,7 @@ func _card(r: RouteData) -> Control:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
 		row.add_child(_hazard_icon(h))
-		row.add_child(_label(h))
+		row.add_child(_label(h + HAZARD_HINTS.get(h, "")))
 		box.add_child(row)
 	box.add_child(_label("%d s  |  RP %d-%d" % [r.duration, r.rp_min + bonus, r.rp_max + bonus]))
 	box.add_child(_label("Shield %d / %d" % [ceili(GameState.shield), ceili(stats.shield_max)]))

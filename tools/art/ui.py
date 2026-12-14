@@ -71,7 +71,7 @@ def i_back():
 
 
 def i_pause():
-    return done(icon(n, B(3, 2, 4, 12) | B(9, 2, 4, 12), WHITE))
+    return done(icon(n, B(3, 2, 3, 12) | B(10, 2, 3, 12), WHITE))  # 4px gap: outlines must not merge
 
 
 def i_settings():

@@ -97,6 +97,8 @@ func _left(at_mars: bool) -> Control:
 	var ship := _sprite(&"ship_parked", Vector2(66, 78) + (Vector2(Art.entry(&"landing_pad")["ship_rest"][0], 0) - Vector2(32, 15)) * 2.0)
 	stage.add_child(pad)
 	stage.add_child(ship)
+	_tint_ship(ship)
+	GameState.changed.connect(_tint_ship.bind(ship))
 	c.add_child(stage)
 	var explore := UiUtil.button("Explore", _explore)
 	explore.disabled = not at_mars
@@ -109,6 +111,11 @@ func _left(at_mars: bool) -> Control:
 	launch.icon = Art.texture(&"icon_launch")
 	c.add_child(launch)
 	return c
+
+
+## Same paint tint as in flight (flight.gd _build_ship), so equipping paint shows here.
+func _tint_ship(ship: Sprite2D) -> void:
+	ship.modulate = Color.WHITE.lerp(GameState.ship_stats().paint_color, 0.25)
 
 
 func _sprite(id: StringName, pos: Vector2) -> Sprite2D:
