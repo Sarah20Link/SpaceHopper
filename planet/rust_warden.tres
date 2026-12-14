@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://planet/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rust_warden"
+max_hp = 24
+rest_time = 0.8
+charge_speed = 210.0
+stun_time = 1.5
+rock_speed = 70.0
+phases = Array[Dictionary]([{
+"attacks": [&"charge"],
+"hp_below": 1.0,
+"telegraph": 0.6
+}, {
+"attacks": [&"charge", &"slam"],
+"hp_below": 0.5,
+"telegraph": 0.4
+}])

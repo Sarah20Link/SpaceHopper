@@ -6,6 +6,7 @@ extends Control
 @export var radius := 28.0          ## max knob travel, viewport px
 @export var dead_zone := 0.15       ## fraction of radius
 @export var horizontal_only := false
+@export var ring: Texture2D         ## optional art drawn as the stick base
 
 var _index := -1
 var _origin := Vector2.ZERO
@@ -47,5 +48,8 @@ func _draw() -> void:
 	if _index == -1:
 		return
 	var o := _origin - global_position
-	draw_arc(o, radius, 0, TAU, 32, Color(1, 1, 1, 0.35), 1.0)
+	if ring != null:
+		draw_texture_rect(ring, Rect2(o - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false, Color(1, 1, 1, 0.5))
+	else:
+		draw_arc(o, radius, 0, TAU, 32, Color(1, 1, 1, 0.35), 1.0)
 	draw_circle(o + (_knob - _origin).limit_length(radius), 8, Color(1, 1, 1, 0.45))

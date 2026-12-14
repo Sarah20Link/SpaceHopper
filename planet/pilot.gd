@@ -3,6 +3,7 @@ extends CharacterBody2D
 ## On-foot pilot. Reads InputRouter.move() and the jump/attack/ability actions.
 
 signal hp_changed(hp: int)
+signal died
 
 @export_group("Movement")
 @export var max_speed := 110.0
@@ -22,7 +23,6 @@ signal hp_changed(hp: int)
 @export var dash_duration := 0.14
 @export var dash_cooldown := 0.6
 @export_group("Combat")
-@export var max_hp := 5
 @export var bullet_speed := 300.0
 @export var fire_cooldown := 0.25
 @export var aim_half_angle_deg := 15.0
@@ -33,6 +33,7 @@ signal hp_changed(hp: int)
 
 const ONE_WAY := 2
 
+var max_hp := 5
 var hp := 5
 var facing := 1.0
 var checkpoint := Vector2.ZERO
@@ -48,12 +49,15 @@ var _dash_dir := 1.0
 var _fire_cd := 0.0
 var _invuln := 0.0
 var _stun := 0.0
-var _visual: ColorRect
+var _sprite: AnimatedSprite2D
+var _shoot_left := 0.0
+var _muzzle := Vector2(10, -15)  ## from the manifest muzzle point, relative to the feet
 
 
 func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 3
+	max_hp = GameState.balance.pilot_max_hp
 	hp = max_hp
 	checkpoint = global_position
 	var cs := CollisionShape2D.new()
@@ -62,12 +66,12 @@ func _ready() -> void:
 	cs.shape = r
 	cs.position = Vector2(0, -12)
 	add_child(cs)
-	_visual = ColorRect.new()
-	_visual.size = Vector2(16, 28)
-	_visual.position = Vector2(-8, -28)
-	_visual.color = Color(0.4, 0.8, 1.0)
-	_visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_visual)
+	_sprite = Art.sprite({&"idle": &"pilot_idle", &"run": &"pilot_run", &"jump": &"pilot_jump",
+		&"shoot": &"pilot_shoot", &"hurt": &"pilot_hurt"})
+	add_child(_sprite)
+	var m: Array = Art.entry(&"pilot_shoot")["muzzle"]
+	var pv: Array = Art.entry(&"pilot_shoot")["pivot"]
+	_muzzle = Vector2(m[0] - pv[0], m[1] - pv[1])
 	hp_changed.emit(hp)
 
 
@@ -84,7 +88,8 @@ func _physics_process(delta: float) -> void:
 	_fire_cd = maxf(_fire_cd - delta, 0.0)
 	_invuln = maxf(_invuln - delta, 0.0)
 	_stun = maxf(_stun - delta, 0.0)
-	_visual.modulate.a = 0.4 if _invuln > 0.0 and int(_invuln * 20.0) % 2 == 0 else 1.0
+	_shoot_left = maxf(_shoot_left - delta, 0.0)
+	_sprite.modulate.a = 0.4 if _invuln > 0.0 and int(_invuln * 20.0) % 2 == 0 else 1.0
 	if _drop_left > 0.0:
 		_drop_left -= delta
 		if _drop_left <= 0.0:
@@ -97,6 +102,7 @@ func _physics_process(delta: float) -> void:
 		_dash_left = dash_duration
 		_dash_cd = dash_cooldown
 		_dash_dir = facing
+		PlanetFx.sfx(&"sfx_dash")
 
 	if _dash_left > 0.0:
 		_dash_left -= delta
@@ -114,6 +120,7 @@ func _physics_process(delta: float) -> void:
 			want_jump = false
 		if _assist.tick(delta, is_on_floor(), want_jump):
 			velocity.y = jump_velocity
+			PlanetFx.sfx(&"sfx_jump")
 		if jump_released and velocity.y < 0.0:
 			velocity.y *= jump_cut
 
@@ -122,6 +129,7 @@ func _physics_process(delta: float) -> void:
 		_shoot()
 
 	move_and_slide()
+	_animate()
 	_on_one_way = false
 	if is_on_floor():
 		for i in get_slide_collision_count():
@@ -147,30 +155,61 @@ func hurt(from_x: float) -> void:
 	_stun = stun_time
 	_dash_left = 0.0
 	velocity = Vector2(signf(global_position.x - from_x) * knockback.x, knockback.y)
-	_lose_hp(1, false)
+	_lose_hp(1)
 
 
-func _lose_hp(n: int, keep_pos := true) -> void:
-	hp -= n
-	if hp <= 0:
-		hp = max_hp
-		keep_pos = false
+func _lose_hp(n: int) -> void:
+	hp = maxi(hp - n, 0)
 	hp_changed.emit(hp)
-	if not keep_pos or global_position.y > fall_limit:
+	PlanetFx.sfx(&"sfx_hurt")
+	if hp <= 0:
+		died.emit()
+	elif global_position.y > fall_limit:
 		global_position = checkpoint
 		velocity = Vector2.ZERO
 
 
+## Back to full HP at the checkpoint (the level calls this after `died`; nothing is lost).
+func respawn() -> void:
+	hp = max_hp
+	global_position = checkpoint
+	velocity = Vector2.ZERO
+	_invuln = invuln_time
+	hp_changed.emit(hp)
+
+
+func _animate() -> void:
+	_sprite.flip_h = facing < 0.0
+	var anim: StringName = &"idle"
+	if _stun > 0.0:
+		anim = &"hurt"
+	elif _shoot_left > 0.0:
+		anim = &"shoot"
+	elif not is_on_floor():
+		anim = &"jump"
+	elif absf(velocity.x) > 10.0:
+		anim = &"run"
+	if anim == &"jump":
+		_sprite.animation = anim
+		_sprite.stop()
+		_sprite.frame = 0 if velocity.y < -60.0 else (1 if velocity.y < 60.0 else 2)
+	elif _sprite.animation != anim or not _sprite.is_playing():
+		_sprite.play(anim)
+
+
 func _shoot() -> void:
+	_shoot_left = 0.2
+	PlanetFx.sfx(&"sfx_shoot")
 	var dir := Vector2(facing, 0.0)
+	var origin := global_position + Vector2(_muzzle.x * facing, _muzzle.y)
 	var best := aim_range
 	for e: Node2D in get_tree().get_nodes_in_group("enemies"):
-		var to := e.global_position + Vector2(0, -8) - (global_position + Vector2(0, -14))
+		var to := e.global_position + Vector2(0, -12) - origin
 		var d := to.length()
 		if d < best and signf(to.x) == facing and absf(rad_to_deg(Vector2(facing, 0.0).angle_to(to))) <= aim_half_angle_deg:
 			best = d
 			dir = to / d
 	var b := Bullet.new()
 	b.velocity = dir * bullet_speed
-	b.position = position + Vector2(facing * 10.0, -14.0)
+	b.position = origin - get_parent().global_position
 	get_parent().add_child(b)

@@ -5,6 +5,8 @@ extends Control
 
 @export var action: StringName = &"jump"
 @export var label := ""
+@export var icon: Texture2D              ## optional art; when set, replaces the plain circle + label
+@export var circle: Texture2D
 
 var _index := -1
 
@@ -35,6 +37,11 @@ func _release() -> void:
 
 
 func _draw() -> void:
+	if circle != null:
+		draw_texture_rect(circle, Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, 1.0 if _index != -1 else 0.7))
+		if icon != null:
+			draw_texture(icon, (size - icon.get_size()) / 2.0, Color(1, 1, 1, 1.0 if _index != -1 else 0.85))
+		return
 	var c := size / 2
 	var r := minf(size.x, size.y) / 2 - 1
 	draw_circle(c, r, Color(1, 1, 1, 0.35 if _index != -1 else 0.15))
