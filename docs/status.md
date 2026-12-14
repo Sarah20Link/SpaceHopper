@@ -11,15 +11,14 @@
 - Android debug APK builds (export templates 4.8, build-tools 36.1.0 installed) and runs at 60 fps
   on the emulator (Medium_Phone_API_37.0, 1600x720 landscape).
 
-## Known issues / polish list (M2)
-- Button text (cream on gold) has low contrast; use dark text on gold buttons.
-- Route select: hazard icons missing (empty row), no background; plain.
-- Flight HUD: hull/shield bars read as one block; dark-matter zone is a flat rectangle.
-- Nebula dimmed and paint tint lightened at runtime (ponytail notes in flight.gd); cleaner art fix later.
-- Planet: background layers drift down when the camera climbs (less mesa on the plateau).
-- Thermal gate, Rust Warden fight, towed-back path: tested in code/headless only, not yet played by a human.
-- Multi-touch unverified (emulator = one finger). No project icon yet.
-- SFX not yet listened to.
+## Known issues / open items
+- Not yet played by a human on a real phone: multi-touch, thermal gate, Rust Warden, towed-back path. The user has no Android phone; the playtest covers this.
+- Balance numbers are first guesses; tune after the playtest.
+- Tileset has no ceiling tiles; only 1 hull (scope: 2). Both are M4.
+- Engines and weapons have no visual parts on the ship (only paint shows); see docs/ideas.md.
+- Pickup ids come from map cell coordinates; must become stable names before the first public release (docs/decisions.md).
+- Flight runtime dimming of the nebula and the light paint tint are ponytail shortcuts in flight.gd.
+- Art style: B+ vs A+C taste test pending; the user decides with their partner. The A+C pack is in assets/style_ac (build: `tools/build_apk.sh ac`).
 
 ## Needs user
 - Real-device test when a borrowed or test Android phone is available.
