@@ -6,6 +6,7 @@ config_version=5
 config/name="SpaceHopper"
 run/main_scene="res://ui/title.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://assets/generated/icon/icon.png"
 
 [autoload]
 

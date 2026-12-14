@@ -11,6 +11,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import FONT_BOLD, GEN, MANIFEST, ROOT, SKIPPED, Image, ImageDraw, ImageFont, check_palette  # noqa: E402
+import icon  # noqa: E402
 import sfx  # noqa: E402
 import sprites  # noqa: E402
 import ui  # noqa: E402
@@ -29,7 +30,8 @@ def preview():
     space = g("backgrounds/space_far.png")
     space.alpha_composite(g("backgrounds/space_nebula.png"))
     W = 1940
-    sheets = [e for e in MANIFEST if e["file"].endswith(".png") and "/backgrounds/" not in e["file"]]
+    sheets = [e for e in MANIFEST if e["file"].endswith(".png") and "/backgrounds/" not in e["file"]
+              and "/icon/" not in e["file"]]
     font = ImageFont.truetype(FONT_BOLD, 16)
     # layout pass
     x, y, row_h, pos = 10, 10, 0, []
@@ -61,7 +63,7 @@ def preview():
 
 
 def main():
-    for mod in (sprites, world, ui, sfx):
+    for mod in (sprites, world, ui, icon, sfx):
         mod.build()
     pngs = sorted(glob.glob(os.path.join(GEN, "**", "*.png"), recursive=True))
     for p in pngs:

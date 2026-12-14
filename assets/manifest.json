@@ -923,6 +923,91 @@
    "license": "OFL"
   },
   {
+   "id": "icon",
+   "file": "assets/generated/icon/icon.png",
+   "size": [
+    1024,
+    1024
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    0
+   ],
+   "source": "tools/art/icon.py",
+   "license": "original, project-owned",
+   "use": "iOS / project icon"
+  },
+  {
+   "id": "icon_192",
+   "file": "assets/generated/icon/icon_192.png",
+   "size": [
+    192,
+    192
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    96,
+    96
+   ],
+   "source": "tools/art/icon.py",
+   "license": "original, project-owned",
+   "use": "Android main_192x192"
+  },
+  {
+   "id": "icon_fg_432",
+   "file": "assets/generated/icon/icon_fg_432.png",
+   "size": [
+    432,
+    432
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    216,
+    216
+   ],
+   "source": "tools/art/icon.py",
+   "license": "original, project-owned",
+   "use": "Android adaptive foreground"
+  },
+  {
+   "id": "icon_bg_432",
+   "file": "assets/generated/icon/icon_bg_432.png",
+   "size": [
+    432,
+    432
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    216,
+    216
+   ],
+   "source": "tools/art/icon.py",
+   "license": "original, project-owned",
+   "use": "Android adaptive background"
+  },
+  {
+   "id": "icon_mono_432",
+   "file": "assets/generated/icon/icon_mono_432.png",
+   "size": [
+    432,
+    432
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    216,
+    216
+   ],
+   "source": "tools/art/icon.py",
+   "license": "original, project-owned",
+   "use": "Android adaptive monochrome"
+  },
+  {
    "id": "sfx_shoot",
    "file": "assets/generated/sfx/shoot.wav",
    "size": null,
