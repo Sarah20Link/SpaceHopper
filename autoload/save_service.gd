@@ -28,9 +28,12 @@ func save_game() -> bool:
 	if not ok:
 		DirAccess.remove_absolute(tmp)
 		return false
-	if FileAccess.file_exists(path):
+	# Only a readable main file becomes the backup; an empty/broken one (e.g. after power loss) must not replace a good .bak.
+	if FileAccess.file_exists(path) and not _read(path).is_empty():
 		DirAccess.remove_absolute(path + ".bak")
 		DirAccess.rename_absolute(path, path + ".bak")
+	else:
+		DirAccess.remove_absolute(path)
 	if DirAccess.rename_absolute(tmp, path) != OK:
 		DirAccess.remove_absolute(tmp)
 		return false

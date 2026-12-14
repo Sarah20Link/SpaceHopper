@@ -82,3 +82,17 @@ func test_failed_write_keeps_old_save() -> void:
 	s.state.new_game()
 	runner.check(s.load_game() and s.state.rp == 5, "old save intact")
 	_done(s)
+
+
+func test_empty_main_does_not_replace_good_bak() -> void:
+	var s := _svc("empty_main")
+	s.state.add_rp(7)
+	s.save_game()
+	s.save_game()  # .bak now holds rp 7
+	_put(s.path, "")  # main truncated, as after power loss
+	s.state.add_rp(1)
+	s.save_game()
+	DirAccess.remove_absolute(s.path)
+	s.state.new_game()
+	runner.check(s.load_game() and s.state.rp == 7, "good .bak kept when main was empty")
+	_done(s)
