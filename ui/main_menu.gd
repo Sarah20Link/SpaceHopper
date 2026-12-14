@@ -6,10 +6,12 @@ const PLANET := "res://planet/planet_proto.tscn"
 
 
 func _ready() -> void:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	box.add_theme_constant_override("separation", 6)
-	add_child(box)
+	center.add_child(box)
 	_add(box, "Flight A: relative drag", func(): _go(FLIGHT, "flight", InputRouter.FlightScheme.RELATIVE_DRAG))
 	_add(box, "Flight B: stick + buttons", func(): _go(FLIGHT, "flight", InputRouter.FlightScheme.STICK))
 	_add(box, "Planet A: stick + buttons", func(): _go(PLANET, "planet", InputRouter.PlanetScheme.STICK_BUTTONS))
