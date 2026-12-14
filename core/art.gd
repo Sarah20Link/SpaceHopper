@@ -20,7 +20,14 @@ static func entry(id: StringName) -> Dictionary:
 static func path(id: StringName) -> String:
 	var file: String = entry(id)["file"]
 	var custom := "res://" + file.replace("assets/generated/", "assets/custom/")
-	return custom if ResourceLoader.exists(custom) else "res://" + file
+	if ResourceLoader.exists(custom):
+		return custom
+	# Style-comparison build only (export feature tag "style_ac"): alternate art pack, same paths/sizes.
+	if OS.has_feature("style_ac"):
+		var alt := "res://" + file.replace("assets/generated/", "assets/style_ac/")
+		if ResourceLoader.exists(alt):
+			return alt
+	return "res://" + file
 
 
 static func texture(id: StringName) -> Texture2D:

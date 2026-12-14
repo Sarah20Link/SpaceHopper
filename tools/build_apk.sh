@@ -10,4 +10,8 @@ export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk}
 export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64}
 rm -rf .godot/exported
 mkdir -p build/android
-godot --headless --export-debug "Android" build/android/spacehopper-debug.apk
+if [ "$1" = "ac" ]; then  # style-comparison build (A+C art pack), installs next to the main app
+  godot --headless --export-debug "Android AC" build/android/spacehopper-ac-debug.apk
+else
+  godot --headless --export-debug "Android" build/android/spacehopper-debug.apk
+fi
