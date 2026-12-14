@@ -21,8 +21,13 @@ func _input(event: InputEvent) -> void:
 			_index = event.index
 			InputRouter.set_action(action, true)
 			queue_redraw()
-		elif not event.pressed and event.index == _index:
+		elif (not event.pressed or event.canceled) and event.index == _index:
 			_release()
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT] and _index != -1:
+		_release()
 
 
 func _exit_tree() -> void:

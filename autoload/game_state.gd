@@ -190,31 +190,46 @@ func to_dict() -> Dictionary:
 		"location": location, "settings": settings}
 
 
-## Tolerant of missing keys and JSON number types; unknown/invalid parts are dropped.
-func from_dict(d: Dictionary) -> void:
+const DOCKS: Array[StringName] = [&"mars_dock", &"phobos_dock"]
+const FIELD_TYPES := {"rp": TYPE_FLOAT, "materials": TYPE_DICTIONARY, "shield": TYPE_FLOAT, "owned_parts": TYPE_ARRAY,
+	"loadout": TYPE_DICTIONARY, "abilities": TYPE_ARRAY, "flags": TYPE_DICTIONARY, "location": TYPE_STRING,
+	"settings": TYPE_DICTIONARY}
+
+
+## Tolerant of missing keys and JSON number types. False (state untouched) on a wrong field type.
+## Unknown parts are dropped, a bad loadout entry or location falls back, numbers clamp to >= 0.
+func from_dict(d: Dictionary) -> bool:
+	for k: String in FIELD_TYPES:
+		if d.has(k):
+			var t := typeof(d[k])
+			var want: int = FIELD_TYPES[k]
+			if t != want and not (want == TYPE_FLOAT and t == TYPE_INT) and not (want == TYPE_STRING and t == TYPE_STRING_NAME):
+				return false
 	new_game()
-	rp = int(d.get("rp", 0))
+	rp = maxi(int(d.get("rp", 0)), 0)
 	for k: Variant in d.get("materials", {}):
-		materials[StringName(k)] = int(d.materials[k])
+		materials[StringName(k)] = maxi(int(d.materials[k]), 0)
 	var owned: Array[StringName] = []
 	for id: Variant in d.get("owned_parts", []):
-		if _parts.has(StringName(id)):
+		if typeof(id) in [TYPE_STRING, TYPE_STRING_NAME] and _parts.has(StringName(id)):
 			owned.append(StringName(id))
 	for id in STARTERS:
 		if id not in owned:
 			owned.append(id)
 	owned_parts = owned
 	for slot: Variant in d.get("loadout", {}):
-		var id := StringName(d.loadout[slot])
+		var id := StringName(str(d.loadout[slot]))
 		if id in owned_parts and _slot_key(_parts[id].slot) == slot:
 			loadout[slot] = id
 	for a: Variant in d.get("abilities", []):
-		grant_ability(StringName(a))
+		grant_ability(StringName(str(a)))
 	flags = {}
 	for k: Variant in d.get("flags", {}):
 		flags[StringName(k)] = d.flags[k]
-	location = StringName(d.get("location", "mars_dock"))
+	var loc := StringName(d.get("location", "mars_dock"))
+	location = loc if loc in DOCKS else &"mars_dock"
 	for k: Variant in d.get("settings", {}):
 		settings[k] = d.settings[k]
 	shield = clampf(float(d.get("shield", 0.0)), 0.0, ship_stats().shield_max)
 	changed.emit()
+	return true

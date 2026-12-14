@@ -56,3 +56,29 @@ func test_garbage_everywhere_fails_cleanly() -> void:
 	runner.check(not s.load_game(), "garbage in both: load false")
 	runner.check(s.state.rp == 9, "state untouched on failed load")
 	_done(s)
+
+
+func test_newer_version_refused() -> void:
+	var s := _svc("newer")
+	s.state.add_rp(7)
+	s.save_game()
+	var txt := FileAccess.get_file_as_string(s.path).replace('"version":1', '"version":99')
+	_put(s.path, txt)
+	s.state.rp = 3
+	runner.check(not s.load_game(), "newer version: load false")
+	runner.check(s.state.rp == 3, "newer version: state untouched")
+	runner.check(FileAccess.get_file_as_string(s.path) == txt, "newer version: file kept")
+	_done(s)
+
+
+func test_failed_write_keeps_old_save() -> void:
+	var s := _svc("fail")
+	s.state.add_rp(5)
+	s.save_game()
+	DirAccess.make_dir_recursive_absolute(s.path + ".tmp")  # tmp cannot be opened as a file
+	s.state.add_rp(5)
+	runner.check(not s.save_game(), "failed write returns false")
+	DirAccess.remove_absolute(s.path + ".tmp")
+	s.state.new_game()
+	runner.check(s.load_game() and s.state.rp == 5, "old save intact")
+	_done(s)

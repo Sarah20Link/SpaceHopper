@@ -31,6 +31,15 @@ static func sfx(id: StringName) -> AudioStream:
 	return load(path(id))
 
 
+## One-shot SFX on `node`; frees itself when done. Volume is the Master bus (UiUtil.apply_settings).
+static func play(node: Node, id: StringName) -> void:
+	var p := AudioStreamPlayer.new()
+	p.stream = sfx(id)
+	p.finished.connect(p.queue_free)
+	node.add_child(p)
+	p.play()
+
+
 ## anims: {anim_name: asset_id}. Loops by default; pass names in no_loop to play once.
 static func frames(anims: Dictionary, no_loop: Array = []) -> SpriteFrames:
 	var sf := SpriteFrames.new()

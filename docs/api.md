@@ -22,15 +22,16 @@ Functions:
   pattern, weapon_slots, repair_cost_mult, paint_color
 - shield_repair_cost(points:float, use_rp:bool) -> Dictionary   {"iron":n} or {"rp":n}
 - repair_shield(points:float, use_rp:bool) -> bool   points clamped to missing shield; pays cost; false if short/full
-- to_dict() -> Dictionary / from_dict(d) -> void
+- to_dict() -> Dictionary / from_dict(d) -> bool   (false + state untouched on wrong field types; bad location/loadout fall back, numbers clamp >= 0)
 Flight code: set `GameState.shield` directly when it takes damage, then call SaveService.save_game() on arrival.
 
 ## SaveService (autoload)
 save_game() -> bool; load_game() -> bool (main, then .bak; false = caller calls GameState.new_game());
-has_save() -> bool; delete_save() -> void; migrate(d) -> Dictionary. File: user://save.json (+.bak).
+has_save() -> bool; delete_save() -> void; migrate(d) -> Dictionary ({} if saved by a newer build: load_game then returns false, files kept). Failed writes delete the .tmp, keep old files, return false. File: user://save.json (+.bak).
 
 ## Platform (autoload)
 safe_area() -> Rect2 in 480x270-based viewport coords. Auto-saves on pause/focus-out/close while GameState.in_progress.
+Signal `suspended()` - app paused or lost focus (after save; all input actions, touch_move and drag delta already released). Gameplay scenes connect it to open their pause menu.
 
 ## PartData (Resource, data/part_data.gd)
 id, display_name, slot (PartData.Slot: HULL, ENGINE, WEAPON, SHIELD, PAINT), cost:Dictionary, hull_max, weapon_slots,
@@ -42,3 +43,6 @@ hull_scout*, engine_std*, engine_ion, weapon_pulse*, weapon_scatter, shield_std*
 ## Balance (data/balance.tres, via GameState.balance)
 rp_asteroid, rp_enemy, rp_arrival_bonus, iron_per_ore, rp_per_data_core, rp_boss,
 shield_repair_iron_per_point, shield_repair_rp_per_point, pilot_max_hp
+
+## Art (core/art.gd, static)
+play(node:Node, id:StringName) -> void   one-shot SFX: AudioStreamPlayer added to node, frees itself on finish. No per-player volume: SFX volume is the Master bus (UiUtil.apply_settings).

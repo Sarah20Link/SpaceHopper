@@ -37,11 +37,17 @@ func _ready() -> void:
 	s.value = GameState.settings.get("sfx_volume", 1.0)
 	s.custom_minimum_size.y = MIN_H
 	s.value_changed.connect(_set_volume)
+	s.drag_ended.connect(func(_changed: bool) -> void: _commit())
 	add_child(s)
-	add_child(UiUtil.button("Close", closed.emit, 100))
+	add_child(UiUtil.button("Close", _close, 100))
 
 
 const MIN_H := 24.0
+
+
+func _close() -> void:
+	_commit()  # catches keyboard slider changes, which fire no drag_ended
+	closed.emit()
 
 
 func _set_scheme(i: int) -> void:
@@ -52,7 +58,7 @@ func _set_scheme(i: int) -> void:
 
 func _set_volume(v: float) -> void:
 	GameState.settings["sfx_volume"] = v
-	_commit()
+	UiUtil.apply_settings()
 
 
 func _commit() -> void:

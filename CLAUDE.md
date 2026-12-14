@@ -15,7 +15,7 @@ Read `docs/status.md` first; design in `docs/design.md`; decisions in `docs/deci
 ## Code
 - Gameplay reads input actions via `input/input_router.gd`, never raw touch events.
 - Global state only in autoloads: GameState, SaveService, Platform, Monetization.
-- Tuning numbers live in `data/` resources (`data/balance.tres`), not in scripts.
+- Economy numbers (rewards, costs, repair, HP pools) live in `data/balance.tres`. Per-entity combat tuning may be `@export` vars at the top of that entity's script.
 - Signals up, calls down. No sideways node-path reaching.
 - Static typing in GDScript. Small scripts, no frameworks.
 - Smallest complete change (Ponytail).

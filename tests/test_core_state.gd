@@ -89,3 +89,18 @@ func test_dict_round_trip() -> void:
 	runner.check(h.get_flag(&"nope") == false, "unset flag is false")
 	g.free()
 	h.free()
+
+
+func test_from_dict_validates() -> void:
+	var g: Node = load("res://autoload/game_state.gd").new()
+	var d: Dictionary = g.to_dict()
+	d.location = "venus_dock"
+	d.rp = -5
+	d.loadout = {"weapon": "weapon_scatter", "engine": "nonsense"}  # scatter not owned
+	runner.check(g.from_dict(d), "valid shape accepted")
+	runner.check(g.location == &"mars_dock", "bad location falls back")
+	runner.check(g.rp == 0, "negative rp clamps")
+	runner.check(g.loadout.weapon == &"weapon_pulse" and g.loadout.engine == &"engine_std", "bad loadout falls back to starter")
+	g.rp = 9
+	runner.check(not g.from_dict({"rp": "lots"}) and g.rp == 9, "wrong type refused, state untouched")
+	g.free()

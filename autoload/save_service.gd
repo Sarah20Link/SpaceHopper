@@ -6,6 +6,7 @@ const VERSION := 1
 var path := "user://save.json"
 ## Where state is read from / written to; set to GameState in _ready.
 var state: Node
+var _newer := false  ## last _read hit a save from a newer build
 
 
 func _ready() -> void:
@@ -22,19 +23,27 @@ func save_game() -> bool:
 	if f == null:
 		return false
 	f.store_string(JSON.stringify({"version": VERSION, "state": state.to_dict()}))
+	var ok := f.get_error() == OK
 	f.close()
+	if not ok:
+		DirAccess.remove_absolute(tmp)
+		return false
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path + ".bak")
 		DirAccess.rename_absolute(path, path + ".bak")
-	return DirAccess.rename_absolute(tmp, path) == OK
+	if DirAccess.rename_absolute(tmp, path) != OK:
+		DirAccess.remove_absolute(tmp)
+		return false
+	return true
 
 
-## Main file, then .bak. False (state untouched) if neither is usable.
+## Main file, then .bak. False (state untouched, nothing overwritten) if neither is usable.
 func load_game() -> bool:
 	for p in [path, path + ".bak"]:
 		var d := _read(p)
-		if not d.is_empty():
-			state.from_dict(d)
+		if _newer:
+			return false
+		if not d.is_empty() and state.from_dict(d):
 			return true
 	return false
 
@@ -45,6 +54,7 @@ func delete_save() -> void:
 
 
 func _read(p: String) -> Dictionary:
+	_newer = false
 	var f := FileAccess.open(p, FileAccess.READ)
 	if f == null:
 		return {}
@@ -55,6 +65,10 @@ func _read(p: String) -> Dictionary:
 	return {}
 
 
-## Upgrades an old save envelope; returns the state dict. Add per-version steps here.
+## Upgrades an old save envelope; returns the state dict, or {} if it is from a newer build.
+## Add per-version steps here.
 func migrate(d: Dictionary) -> Dictionary:
+	if int(d.get("version", 1)) > VERSION:
+		_newer = true
+		return {}
 	return d.state

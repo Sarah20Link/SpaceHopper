@@ -24,13 +24,22 @@ func _input(event: InputEvent) -> void:
 			_origin = event.position
 			_knob = _origin
 			_update()
-		elif not event.pressed and event.index == _index:
-			_index = -1
-			InputRouter.touch_move = Vector2.ZERO
-			queue_redraw()
+		elif (not event.pressed or event.canceled) and event.index == _index:
+			_release()
 	elif event is InputEventScreenDrag and event.index == _index:
 		_knob = event.position
 		_update()
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT] and _index != -1:
+		_release()
+
+
+func _release() -> void:
+	_index = -1
+	InputRouter.touch_move = Vector2.ZERO
+	queue_redraw()
 
 
 func _update() -> void:

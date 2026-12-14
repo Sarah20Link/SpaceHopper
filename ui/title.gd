@@ -35,7 +35,22 @@ func _continue() -> void:
 	if SaveService.load_game():
 		Scenes.go(get_tree(), Scenes.DOCK)
 	else:
-		_start_new()
+		_load_failed()
+
+
+func _load_failed() -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.add_child(UiUtil.label("Your save could not be loaded", &"Heading"))
+	var row := HBoxContainer.new()
+	var ov := UiUtil.overlay(self, v)
+	row.add_child(UiUtil.button("Retry", func() -> void:
+		ov.queue_free()
+		_continue(), 80))
+	row.add_child(UiUtil.button("Start new game", func() -> void:
+		ov.queue_free()
+		_new_game_pressed(), 110))
+	v.add_child(row)
 
 
 func _new_game_pressed() -> void:
