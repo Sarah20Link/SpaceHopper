@@ -8,7 +8,7 @@ func _ready() -> void:
 	if SaveService.has_save():
 		SaveService.load_game()  # so Settings edits never overwrite a save with blank state
 	UiUtil.apply_settings()
-	UiUtil.background(self, &"mars_sky")
+	add_child(AnimBg.new())
 	var box := UiUtil.safe_box(self)
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER

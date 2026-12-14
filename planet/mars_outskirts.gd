@@ -85,7 +85,7 @@ func _build_background() -> void:
 	sky_layer.layer = -20
 	var sky := TextureRect.new()
 	sky.texture = Art.texture(&"mars_sky")
-	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sky.stretch_mode = TextureRect.STRETCH_SCALE
 	sky_layer.add_child(sky)

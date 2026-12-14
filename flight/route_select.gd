@@ -12,7 +12,7 @@ func _ready() -> void:
 	_dest = RouteData.dest_for(GameState.location, null)
 	var bg := TextureRect.new()
 	bg.texture = Art.texture(&"space_far")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(bg)
 	var sa := Platform.safe_area()

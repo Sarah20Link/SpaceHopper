@@ -66,7 +66,7 @@ func _header() -> Control:
 	_bar.custom_minimum_size = Vector2(110, 14)
 	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_bar_text = UiUtil.label("")
-	_bar_text.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bar_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bar_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bar_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_bar.add_child(_bar_text)

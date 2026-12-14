@@ -8,7 +8,7 @@ const MIN_TOUCH := 32.0
 static func background(root: Control, id: StringName) -> void:
 	var t := TextureRect.new()
 	t.texture = Art.texture(id)
-	t.set_anchors_preset(Control.PRESET_FULL_RECT)
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -18,7 +18,7 @@ static func background(root: Control, id: StringName) -> void:
 ## Full-rect margin container inset by the platform safe area (at least 6px).
 static func safe_box(root: Control) -> MarginContainer:
 	var m := MarginContainer.new()
-	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var vis := root.get_viewport().get_visible_rect()
 	var sa := Platform.safe_area()
 	m.add_theme_constant_override("margin_left", maxi(6, ceili(sa.position.x - vis.position.x)))
@@ -49,9 +49,9 @@ static func label(text: String, variation: StringName = &"") -> Label:
 static func overlay(root: Control, content: Control) -> Control:
 	var dim := ColorRect.new()
 	dim.color = Color(0.031, 0.047, 0.133, 0.8)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var c := CenterContainer.new()
-	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(c)
 	var p := PanelContainer.new()
 	p.add_child(content)
