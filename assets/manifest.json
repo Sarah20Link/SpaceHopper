@@ -1,0 +1,1070 @@
+{
+ "palette": "concepts/bplus/palette.hex (B+ v3)",
+ "assets": [
+  {
+   "id": "ship_player",
+   "file": "assets/generated/ship/ship_player.png",
+   "size": [
+    48,
+    32
+   ],
+   "frames": 4,
+   "fps": 10,
+   "pivot": [
+    24,
+    16
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "right"
+  },
+  {
+   "id": "ship_parked",
+   "file": "assets/generated/ship/ship_parked.png",
+   "size": [
+    48,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    24,
+    29
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "right",
+   "note": "pivot = bottom of the wing; stands on landing_pad"
+  },
+  {
+   "id": "pilot_idle",
+   "file": "assets/generated/pilot/pilot_idle.png",
+   "size": [
+    24,
+    32
+   ],
+   "frames": 4,
+   "fps": 6,
+   "pivot": [
+    12,
+    31
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "right"
+  },
+  {
+   "id": "pilot_run",
+   "file": "assets/generated/pilot/pilot_run.png",
+   "size": [
+    24,
+    32
+   ],
+   "frames": 6,
+   "fps": 12,
+   "pivot": [
+    12,
+    31
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "right"
+  },
+  {
+   "id": "pilot_jump",
+   "file": "assets/generated/pilot/pilot_jump.png",
+   "size": [
+    24,
+    32
+   ],
+   "frames": 3,
+   "fps": 0,
+   "pivot": [
+    12,
+    31
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "rise",
+    "apex",
+    "fall"
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "pilot_shoot",
+   "file": "assets/generated/pilot/pilot_shoot.png",
+   "size": [
+    24,
+    32
+   ],
+   "frames": 2,
+   "fps": 12,
+   "pivot": [
+    12,
+    31
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "muzzle": [
+    22,
+    16
+   ],
+   "faces": "right"
+  },
+  {
+   "id": "pilot_hurt",
+   "file": "assets/generated/pilot/pilot_hurt.png",
+   "size": [
+    24,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    12,
+    31
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "right"
+  },
+  {
+   "id": "crawler_walk",
+   "file": "assets/generated/enemies/crawler_walk.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 8,
+   "pivot": [
+    16,
+    31
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "crawler_hurt",
+   "file": "assets/generated/enemies/crawler_hurt.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "weaver",
+   "file": "assets/generated/enemies/weaver.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 6,
+   "fps": 8,
+   "pivot": [
+    16,
+    16
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "rust_warden_idle",
+   "file": "assets/generated/boss/rust_warden_idle.png",
+   "size": [
+    64,
+    48
+   ],
+   "frames": 4,
+   "fps": 6,
+   "pivot": [
+    32,
+    47
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "rust_warden_telegraph",
+   "file": "assets/generated/boss/rust_warden_telegraph.png",
+   "size": [
+    64,
+    48
+   ],
+   "frames": 2,
+   "fps": 6,
+   "pivot": [
+    32,
+    47
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "rust_warden_charge",
+   "file": "assets/generated/boss/rust_warden_charge.png",
+   "size": [
+    64,
+    48
+   ],
+   "frames": 4,
+   "fps": 12,
+   "pivot": [
+    32,
+    47
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "rust_warden_stunned",
+   "file": "assets/generated/boss/rust_warden_stunned.png",
+   "size": [
+    64,
+    48
+   ],
+   "frames": 2,
+   "fps": 4,
+   "pivot": [
+    32,
+    47
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "rust_warden_hurt",
+   "file": "assets/generated/boss/rust_warden_hurt.png",
+   "size": [
+    64,
+    48
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    32,
+    47
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "heat_vent",
+   "file": "assets/generated/hazards/heat_vent.png",
+   "size": [
+    16,
+    32
+   ],
+   "frames": 4,
+   "fps": 8,
+   "pivot": [
+    8,
+    31
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "heat_curtain",
+   "file": "assets/generated/hazards/heat_curtain.png",
+   "size": [
+    16,
+    48
+   ],
+   "frames": 4,
+   "fps": 10,
+   "pivot": [
+    8,
+    47
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "ore_iron",
+   "file": "assets/generated/pickups/ore_iron.png",
+   "size": [
+    12,
+    12
+   ],
+   "frames": 2,
+   "fps": 2,
+   "pivot": [
+    6,
+    6
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "data_core",
+   "file": "assets/generated/pickups/data_core.png",
+   "size": [
+    12,
+    12
+   ],
+   "frames": 2,
+   "fps": 3,
+   "pivot": [
+    6,
+    6
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "module_thermal",
+   "file": "assets/generated/pickups/module_thermal.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 2,
+   "fps": 3,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "beacon",
+   "file": "assets/generated/pickups/beacon.png",
+   "size": [
+    16,
+    32
+   ],
+   "frames": 2,
+   "fps": 0,
+   "pivot": [
+    8,
+    31
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "off",
+    "on"
+   ]
+  },
+  {
+   "id": "landing_pad",
+   "file": "assets/generated/pickups/landing_pad.png",
+   "size": [
+    64,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    32,
+    15
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "ship_rest": [
+    32,
+    0
+   ]
+  },
+  {
+   "id": "asteroid_s",
+   "file": "assets/generated/flight/asteroid_s.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 2,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "variant_a",
+    "variant_b"
+   ]
+  },
+  {
+   "id": "asteroid_m",
+   "file": "assets/generated/flight/asteroid_m.png",
+   "size": [
+    24,
+    24
+   ],
+   "frames": 2,
+   "fps": 0,
+   "pivot": [
+    12,
+    12
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "variant_a",
+    "variant_b"
+   ]
+  },
+  {
+   "id": "asteroid_l",
+   "file": "assets/generated/flight/asteroid_l.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 2,
+   "fps": 0,
+   "pivot": [
+    16,
+    16
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "variant_a",
+    "variant_b"
+   ]
+  },
+  {
+   "id": "bullet_player",
+   "file": "assets/generated/flight/bullet_player.png",
+   "size": [
+    8,
+    3
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    4,
+    1
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "bullet_enemy",
+   "file": "assets/generated/flight/bullet_enemy.png",
+   "size": [
+    6,
+    6
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    3,
+    3
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "explosion",
+   "file": "assets/generated/flight/explosion.png",
+   "size": [
+    24,
+    24
+   ],
+   "frames": 5,
+   "fps": 14,
+   "pivot": [
+    12,
+    12
+   ],
+   "source": "tools/art/sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "tileset_mars",
+   "file": "assets/generated/tiles/tileset_mars.png",
+   "size": [
+    96,
+    48
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": null,
+   "source": "tools/art/world.py",
+   "license": "original, project-owned",
+   "tile_size": [
+    16,
+    16
+   ],
+   "atlas_json": "assets/generated/tiles/tileset_mars.json"
+  },
+  {
+   "id": "mars_sky",
+   "file": "assets/generated/backgrounds/mars_sky.png",
+   "size": [
+    480,
+    270
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    0
+   ],
+   "source": "tools/art/world.py",
+   "license": "original, project-owned",
+   "parallax": 0.0,
+   "note": "static sky, layer 1"
+  },
+  {
+   "id": "mars_far",
+   "file": "assets/generated/backgrounds/mars_far.png",
+   "size": [
+    480,
+    110
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    109
+   ],
+   "source": "tools/art/world.py",
+   "license": "original, project-owned",
+   "parallax": 0.2,
+   "tiles": "horizontal",
+   "note": "bottom-aligned, transparent above the mesas"
+  },
+  {
+   "id": "mars_near",
+   "file": "assets/generated/backgrounds/mars_near.png",
+   "size": [
+    480,
+    90
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    89
+   ],
+   "source": "tools/art/world.py",
+   "license": "original, project-owned",
+   "parallax": 0.45,
+   "tiles": "horizontal",
+   "note": "bottom-aligned, transparent above the rocks"
+  },
+  {
+   "id": "space_far",
+   "file": "assets/generated/backgrounds/space_far.png",
+   "size": [
+    480,
+    270
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    0
+   ],
+   "source": "tools/art/world.py",
+   "license": "original, project-owned",
+   "parallax": 0.1,
+   "tiles": "horizontal+vertical"
+  },
+  {
+   "id": "space_nebula",
+   "file": "assets/generated/backgrounds/space_nebula.png",
+   "size": [
+    480,
+    270
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    0
+   ],
+   "source": "tools/art/world.py",
+   "license": "original, project-owned",
+   "parallax": 0.25,
+   "tiles": "horizontal+vertical",
+   "note": "transparent overlay over space_far"
+  },
+  {
+   "id": "panel",
+   "file": "assets/generated/ui/panel.png",
+   "size": [
+    12,
+    12
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": null,
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned",
+   "nine_slice_ltrb": [
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  {
+   "id": "button",
+   "file": "assets/generated/ui/button.png",
+   "size": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": null,
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned",
+   "nine_slice_ltrb": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  {
+   "id": "button_pressed",
+   "file": "assets/generated/ui/button_pressed.png",
+   "size": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": null,
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned",
+   "nine_slice_ltrb": [
+    6,
+    6,
+    6,
+    6
+   ]
+  },
+  {
+   "id": "touch_circle",
+   "file": "assets/generated/ui/touch_circle.png",
+   "size": [
+    40,
+    40
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    20,
+    20
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_rp",
+   "file": "assets/generated/ui/icon_rp.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_iron",
+   "file": "assets/generated/ui/icon_iron.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_hull",
+   "file": "assets/generated/ui/icon_hull.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_shield",
+   "file": "assets/generated/ui/icon_shield.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_jump",
+   "file": "assets/generated/ui/icon_jump.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_attack",
+   "file": "assets/generated/ui/icon_attack.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_dash",
+   "file": "assets/generated/ui/icon_dash.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_ability",
+   "file": "assets/generated/ui/icon_ability.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_back",
+   "file": "assets/generated/ui/icon_back.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_pause",
+   "file": "assets/generated/ui/icon_pause.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_settings",
+   "file": "assets/generated/ui/icon_settings.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_repair",
+   "file": "assets/generated/ui/icon_repair.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_build",
+   "file": "assets/generated/ui/icon_build.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_launch",
+   "file": "assets/generated/ui/icon_launch.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/ui.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "font_lato_bold",
+   "file": "assets/fonts/Lato-Bold.ttf",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "source": "/usr/share/fonts/truetype/lato (system copy)",
+   "license": "OFL"
+  },
+  {
+   "id": "font_lato_regular",
+   "file": "assets/fonts/Lato-Regular.ttf",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "source": "/usr/share/fonts/truetype/lato (system copy)",
+   "license": "OFL"
+  },
+  {
+   "id": "sfx_shoot",
+   "file": "assets/generated/sfx/shoot.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.09,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_enemy_shoot",
+   "file": "assets/generated/sfx/enemy_shoot.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.13,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_hit",
+   "file": "assets/generated/sfx/hit.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.07,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_explode",
+   "file": "assets/generated/sfx/explode.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.6,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_pickup",
+   "file": "assets/generated/sfx/pickup.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.24,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_jump",
+   "file": "assets/generated/sfx/jump.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.15,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_dash",
+   "file": "assets/generated/sfx/dash.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.2,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_hurt",
+   "file": "assets/generated/sfx/hurt.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.22,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_gate_open",
+   "file": "assets/generated/sfx/gate_open.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.8,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_boss_roar",
+   "file": "assets/generated/sfx/boss_roar.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.85,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_ui_tap",
+   "file": "assets/generated/sfx/ui_tap.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.035,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_arrive",
+   "file": "assets/generated/sfx/arrive.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.71,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  }
+ ]
+}

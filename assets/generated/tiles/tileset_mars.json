@@ -1,0 +1,79 @@
+{
+  "texture": "tileset_mars.png",
+  "tile_size": [
+    16,
+    16
+  ],
+  "coords": {
+    "top_0": [
+      0,
+      0
+    ],
+    "top_1": [
+      1,
+      0
+    ],
+    "top_2": [
+      2,
+      0
+    ],
+    "fill_0": [
+      3,
+      0
+    ],
+    "fill_1": [
+      4,
+      0
+    ],
+    "fill_2": [
+      5,
+      0
+    ],
+    "edge_left": [
+      0,
+      1
+    ],
+    "edge_right": [
+      1,
+      1
+    ],
+    "outer_corner_tl": [
+      2,
+      1
+    ],
+    "outer_corner_tr": [
+      3,
+      1
+    ],
+    "inner_corner_tl": [
+      4,
+      1
+    ],
+    "inner_corner_tr": [
+      5,
+      1
+    ],
+    "oneway_left": [
+      0,
+      2
+    ],
+    "oneway_mid": [
+      1,
+      2
+    ],
+    "oneway_right": [
+      2,
+      2
+    ],
+    "cave_wall_bg": [
+      3,
+      2
+    ]
+  },
+  "notes": {
+    "top_*/fill_*": "variants share edges, mix freely",
+    "inner_corner_*": "solid tile whose diagonal neighbour is empty",
+    "oneway_*": "collide from above only (one-way collision in Godot)",
+    "cave_wall_bg": "background layer, no collision"
+  }
+}

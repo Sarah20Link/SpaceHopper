@@ -54,3 +54,12 @@ Abilities found later reopen sealed areas on earlier planets.
 
 ## Initial scope
 3 planets (3 bosses) · 4 flights · 2 hulls · ~10 parts · short intro story (leaving Mars).
+
+## Vertical slice (M2) flow
+New game → 3 intro cards → **Mars Colony dock** (ship screen: repair, builder, explore, launch).
+- Explore → **Mars Outskirts** (side-view area): crawler enemies, heat-vent hazard, iron ore + data cores,
+  side room with **Thermal Plating** (ability: heat vents no longer hurt) → heat curtain gate opens the way to
+  the **Rust Warden** mini-boss arena. Back to the dock via the landing pad.
+- Launch → route select (2 routes: Safe / Risky) → flight → **Phobos Relay** dock (ship screen only; no exploration in
+  the slice) → can fly back to Mars.
+- Pilot base moves: run, jump, blaster, dash. Ability found: Thermal Plating.
