@@ -158,6 +158,8 @@ func _build_background() -> void:
 			s.texture = Art.texture(pair[0])
 			s.centered = false
 			s.position.x = i * 480.0
+			if pair[0] == &"space_nebula":
+				s.modulate.a = 0.35  # ponytail: dimmed at runtime; a sparser gameplay nebula sheet from the Artist would be cleaner
 			sc.add_child(s)
 		add_child(sc)
 
@@ -168,7 +170,7 @@ func _build_ship() -> void:
 	_ship.collision_mask = 0
 	_ship.position = Vector2(60, SCREEN.y / 2)
 	var spr := Art.sprite({&"fly": &"ship_player"})
-	spr.modulate = stats.paint_color
+	spr.modulate = Color.WHITE.lerp(stats.paint_color, 0.25)  # ponytail: light tint; real paint = palette-swapped stripe layer later
 	_ship.add_child(spr)
 	_ship.add_child(_shape(SHIP_HIT))
 	add_child(_ship)
