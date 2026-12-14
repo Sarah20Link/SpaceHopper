@@ -20,6 +20,17 @@ extends Resource
 const DOCK_NAMES := {&"mars_dock": "Mars Colony", &"phobos_dock": "Phobos Relay"}
 
 
+## Known dock key or Mars; never a KeyError on DOCK_NAMES.
+static func safe_dock(dock: Variant) -> StringName:
+	return StringName(dock) if DOCK_NAMES.has(dock) else &"mars_dock"
+
+
+## Valid destination different from `from`, else the other dock.
+static func dest_for(from: Variant, to: Variant) -> StringName:
+	var f := safe_dock(from)
+	return StringName(to) if DOCK_NAMES.has(to) and StringName(to) != f else other_dock(f)
+
+
 static func other_dock(dock: StringName) -> StringName:
 	return &"phobos_dock" if dock == &"mars_dock" else &"mars_dock"
 

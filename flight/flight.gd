@@ -105,26 +105,44 @@ class Scroller extends Node2D:
 				s.position.x += 960.0
 
 
-## Dithered translucent patch of dark matter, palette colours only.
+## Organic dithered blob of dark matter (overlapping circles), palette colours only.
 class DarkZone extends Node2D:
 	var size := Vector2(140, 100)
 	var vel := Vector2(-12, 0)
+	var circles: Array[Vector3] = []  ## x, y, radius
+	var _t := 0.0
+	var _y0 := 0.0
 
-	func rect() -> Rect2:
-		return Rect2(position, size)
+	func _init() -> void:
+		for i in 6:
+			var r := randf_range(22.0, 36.0)
+			circles.append(Vector3(randf_range(r, size.x - r), randf_range(r, size.y - r), r))
+
+	func _ready() -> void:
+		_y0 = position.y
+
+	## True inside the dense core of any circle.
+	func contains(p: Vector2) -> bool:
+		var q := p - position
+		for c in circles:
+			if q.distance_to(Vector2(c.x, c.y)) < c.z * 0.75:
+				return true
+		return false
 
 	func _process(delta: float) -> void:
-		position += vel * delta
+		_t += delta
+		position.x += vel.x * delta
+		position.y = _y0 + sin(_t * 0.4) * 6.0
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(DARK_B, 0.3))
-		var w := int(size.x / 2)
-		var h := int(size.y / 2)
-		for iy in h:
-			for ix in w:
-				var fade := minf(minf(ix, iy), minf(w - 1 - ix, h - 1 - iy)) / 8.0
-				if fade > (BAYER[(iy % 4) * 4 + ix % 4] + 0.5) / 16.0:
-					draw_rect(Rect2(ix * 2, iy * 2, 2, 2), Color(DARK_A if (ix + iy) % 3 else DARK_B, 0.6))
+		for iy in int(size.y / 2):
+			for ix in int(size.x / 2):
+				var p := Vector2(ix * 2 + 1, iy * 2 + 1)
+				var d := 0.0
+				for c in circles:
+					d = maxf(d, 1.0 - p.distance_to(Vector2(c.x, c.y)) / c.z)
+				if d * 1.6 > (BAYER[(iy % 4) * 4 + ix % 4] + 0.5) / 16.0:
+					draw_rect(Rect2(ix * 2, iy * 2, 2, 2), DARK_A if d > 0.45 and (ix + iy) % 3 else DARK_B)
 
 
 ## Total RP added to the wallet: collected RP, plus the bonus only on arrival.
@@ -139,7 +157,7 @@ func _ready() -> void:
 		gs.new_game()
 	var p := Scenes.payload
 	route = RouteData.load_route(p.get("route", &"safe"))
-	dest = p.get("to", RouteData.other_dock(gs.location))
+	dest = RouteData.dest_for(gs.location, p.get("to"))
 	stats = gs.ship_stats()
 	hull_max = stats.hull_max
 	hull = hull_max
@@ -147,6 +165,9 @@ func _ready() -> void:
 	_build_background()
 	_build_ship()
 	_build_hud()
+	var plat := get_node("/root/Platform")
+	if plat.has_signal(&"suspended"):
+		plat.connect(&"suspended", _pause)
 
 
 func _build_background() -> void:
@@ -199,8 +220,8 @@ func _build_hud() -> void:
 	_pause_btn.position = Vector2(2, 2)
 	_pause_btn.pressed.connect(_pause)
 	hud.add_child(_pause_btn)
-	_hull_bar = _bar(hud, &"icon_hull", Vector2(34, 2), hull_max)
-	_shield_bar = _bar(hud, &"icon_shield", Vector2(34, 16), shield_max)
+	_hull_bar = _bar(hud, &"icon_hull", Vector2(34, 2), hull_max, Color("4aa84a"))
+	_shield_bar = _bar(hud, &"icon_shield", Vector2(34, 22), shield_max, Color("29bddb"))
 	var rp_icon := TextureRect.new()
 	rp_icon.texture = Art.texture(&"icon_rp")
 	rp_icon.position = Vector2(sa.size.x - 70, 2)
@@ -237,17 +258,22 @@ func _build_hud() -> void:
 	_update_hud()
 
 
-func _bar(parent: Control, icon: StringName, pos: Vector2, max_v: float) -> ProgressBar:
+func _bar(parent: Control, icon: StringName, pos: Vector2, max_v: float, color: Color) -> ProgressBar:
 	var t := TextureRect.new()
 	t.texture = Art.texture(icon)
 	t.position = pos
 	parent.add_child(t)
 	var b := ProgressBar.new()
-	b.position = pos + Vector2(18, 4)
-	b.size = Vector2(90, 8)
+	b.position = pos + Vector2(20, 5)
+	b.custom_minimum_size = Vector2(90, 6)
+	b.size = Vector2(90, 6)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	b.add_theme_stylebox_override("fill", fill)
 	b.max_value = maxf(max_v, 1.0)
 	b.show_percentage = false
 	parent.add_child(b)
+	b.size = Vector2(90, 6)  # after add_child: the theme's default height otherwise wins
 	return b
 
 
@@ -315,7 +341,7 @@ func _update_dark(delta: float) -> void:
 		if z.position.x + z.size.x < -MARGIN:
 			_zones.erase(z)
 			z.queue_free()
-		elif z.rect().has_point(_ship.position):
+		elif z.contains(_ship.position):
 			_in_dark = true
 	if _in_dark:
 		gs.shield = maxf(gs.shield - route.dark_drain * delta, 0.0)
@@ -491,7 +517,7 @@ func _finish(arrived: bool) -> void:
 	_pause_menu.hide()
 	var bonus: int = gs.balance.rp_arrival_bonus
 	gs.add_rp(payout(rp, bonus, arrived))
-	var from: StringName = gs.location
+	var from := RouteData.safe_dock(gs.location)
 	if arrived:
 		gs.location = dest
 		_sfx(&"sfx_arrive")
@@ -512,12 +538,7 @@ func _update_hud() -> void:
 	_prog.value = elapsed
 
 
+
 func _sfx(id: StringName) -> void:
-	if not is_inside_tree():
-		return
-	var p := AudioStreamPlayer.new()
-	p.stream = Art.sfx(id)
-	p.volume_db = linear_to_db(maxf(gs.settings.get("sfx_volume", 1.0), 0.0001))
-	p.finished.connect(p.queue_free)
-	add_child(p)
-	p.play()
+	if is_inside_tree():  # tests call take_damage on a detached Flight
+		Art.play(self, id)

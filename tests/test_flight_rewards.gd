@@ -20,3 +20,11 @@ func test_shield_written_back() -> void:
 	runner.check(gs.shield == 0.0 and f.hull == 90.0, "overflow hits hull")
 	gs.free()
 	f.free()
+
+
+func test_dock_validation() -> void:
+	runner.check(RouteData.safe_dock(&"nowhere") == &"mars_dock", "unknown location falls back")
+	runner.check(RouteData.dest_for(&"mars_dock", &"phobos_dock") == &"phobos_dock", "valid dest kept")
+	runner.check(RouteData.dest_for(&"mars_dock", &"bogus") == &"phobos_dock", "bad dest -> other dock")
+	runner.check(RouteData.dest_for(&"bogus", null) == &"phobos_dock", "bad from and null dest")
+	runner.check(RouteData.dest_for(&"mars_dock", &"mars_dock") == &"phobos_dock", "same dock -> other")
