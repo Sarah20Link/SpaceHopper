@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"engine_ion"
+display_name = "Ion Engine"
+slot = 1
+cost = {"iron": 8}
+speed_mult = 1.25
+handling_mult = 0.8

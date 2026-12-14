@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Balance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/balance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rp_asteroid = 1
+rp_enemy = 3
+rp_arrival_bonus = 10
+iron_per_ore = 2
+rp_per_data_core = 15
+rp_boss = 50
+shield_repair_iron_per_point = 0.5
+shield_repair_rp_per_point = 2.0
+pilot_max_hp = 5

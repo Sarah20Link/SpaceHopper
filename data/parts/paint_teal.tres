@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"paint_teal"
+display_name = "Teal Paint"
+slot = 4
+cost = {"iron": 2}
+paint_color = Color(0.2, 0.65, 0.65, 1)
