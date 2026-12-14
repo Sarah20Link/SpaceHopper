@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** M2 vertical slice playable end to end on the emulator (title → intro → dock → Mars Outskirts → dock → routes → flight). Polish pass + review next.
+**Phase:** M2 vertical slice complete (v0.2.0-m2): feedback round 1 done (animated title/intro, double jump, icon, dark-matter clarity). Style taste test B+ vs A+C pending user decision; then playtest (docs/playtest.md).
 **Last update:** 2026-12-14
 
 ## Done
