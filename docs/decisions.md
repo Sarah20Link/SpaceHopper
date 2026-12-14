@@ -22,3 +22,6 @@ Format: date — decision — why. (P) = proposed, awaiting approval.
 - 2026-12-14 — UI text is exempt from the 'every pixel in palette' rule (Godot anti-aliases fonts); all sprites and tiles stay palette-only. Planets need 2–3 fill-tile variants to avoid visible repetition.
 - 2026-12-14 — B+ concept approved by user. Palette toned down ~5–10% (less bright/neon, same hues and liveliness).
 - 2026-12-14 — On planets the player is a **pilot on foot** (runs, jumps, fights); the ship stays at the landing site.
+- 2026-12-14 — Flight controls: **relative drag** (ship follows finger movement) + **double-tap to dash** (≤0.3 s, ≤24 px apart; dashes in last drag direction). Stick scheme removed. Provisional until tested on a real phone.
+- 2026-12-14 — Planet controls: **both schemes kept as a player setting** (A: stick + buttons, default; B: zones + swipe). Choice saved with settings (M2). Provisional until real-phone test.
+- 2026-12-14 — User has no Android phone. Real-device testing via a borrowed phone (sideloaded APK) or a cheap test phone later (spend needs approval); emulator meanwhile. Multi-touch unverified until then.

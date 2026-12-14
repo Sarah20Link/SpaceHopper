@@ -34,6 +34,8 @@ const L_EBULLET := 8
 @export var dash_time := 0.15
 @export var invuln_time := 0.5
 @export var dash_cooldown := 2.0
+@export var double_tap_time := 0.3      ## max seconds between taps
+@export var double_tap_distance := 24.0 ## max viewport px between taps
 @export var rp_asteroid := 1
 @export var rp_enemy := 3
 @export var star_speeds: Array[float] = [15.0, 35.0, 70.0]
@@ -56,6 +58,10 @@ var dash_vel := Vector2.ZERO
 var fire_cd := 0.0
 var asteroid_cd := 1.0
 var weaver_cd := 4.0
+var _drag_dir := Vector2.RIGHT
+var _dash_requested := false
+var _last_tap_time := -1.0
+var _last_tap_pos := Vector2.ZERO
 
 var _ship: Area2D
 var _hud: Label
@@ -107,8 +113,6 @@ func _ready() -> void:
 	_build_stars()
 	_build_ship()
 	_build_hud()
-	if InputRouter.flight_scheme == InputRouter.FlightScheme.STICK:
-		_build_stick_controls()
 
 
 func _build_stars() -> void:
@@ -187,29 +191,25 @@ func _label(parent: Node, pos: Vector2) -> Label:
 	return l
 
 
-func _build_stick_controls() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var stick := VirtualStick.new()
-	stick.position = Vector2(0, 40)
-	stick.size = Vector2(SCREEN.x / 2, SCREEN.y - 40)
-	layer.add_child(stick)
-	var btn := TouchButton.new()
-	btn.action = &"special"
-	btn.label = "dash"
-	btn.size = Vector2(48, 48)
-	btn.position = SCREEN - btn.size - Vector2(12, 12)
-	layer.add_child(btn)
-
-
 func _go_menu() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU)
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenDrag and InputRouter.flight_scheme == InputRouter.FlightScheme.RELATIVE_DRAG:
-		if not Rect2(Vector2.ZERO, BACK_SIZE).has_point(event.position):
-			InputRouter.add_drag(event.relative)
+	if (event is InputEventScreenDrag or event is InputEventScreenTouch) and Rect2(Vector2.ZERO, BACK_SIZE).has_point(event.position):
+		return
+	if event is InputEventScreenDrag:
+		InputRouter.add_drag(event.relative)
+		if event.relative.length() > 0.5:
+			_drag_dir = event.relative.normalized()
+	elif event is InputEventScreenTouch and event.pressed:
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _last_tap_time <= double_tap_time and event.position.distance_to(_last_tap_pos) <= double_tap_distance:
+			_dash_requested = true
+			_last_tap_time = -1.0
+		else:
+			_last_tap_time = now
+			_last_tap_pos = event.position
 
 
 func _physics_process(delta: float) -> void:
@@ -237,12 +237,15 @@ func _move_ship(delta: float) -> void:
 	else:
 		p += InputRouter.move() * key_speed * delta
 		p += InputRouter.take_drag_delta() * drag_sensitivity
-		if Input.is_action_just_pressed("special") and dash_cd <= 0.0:
+		if (Input.is_action_just_pressed("special") or _dash_requested) and dash_cd <= 0.0:
 			var dir := InputRouter.move()
-			dash_vel = (dir if dir != Vector2.ZERO else Vector2.RIGHT).normalized() * dash_distance / dash_time
+			if dir == Vector2.ZERO:
+				dir = _drag_dir
+			dash_vel = dir.normalized() * dash_distance / dash_time
 			dash_left = dash_time
 			dash_cd = dash_cooldown
 			invuln = invuln_time
+	_dash_requested = false
 	_ship.position = p.clamp(Vector2(SHIP_HIT.x, SHIP_HIT.y), SCREEN - SHIP_HIT)
 	_ship.modulate.a = 0.5 if invuln > 0.0 else 1.0
 

@@ -2,7 +2,6 @@ extends Node
 ## Single place where input comes from. Gameplay reads `move` and Godot input
 ## actions only; touch overlays and keyboard/gamepad both feed into these.
 
-enum FlightScheme { RELATIVE_DRAG, STICK }
 enum PlanetScheme { STICK_BUTTONS, ZONES_SWIPE }
 
 const ACTIONS := {
@@ -12,7 +11,6 @@ const ACTIONS := {
 	"fire": [KEY_J], "special": [KEY_L], "back": [KEY_ESCAPE],
 }
 
-var flight_scheme: FlightScheme = FlightScheme.RELATIVE_DRAG
 var planet_scheme: PlanetScheme = PlanetScheme.STICK_BUTTONS
 
 ## Analog move from a touch stick, -1..1 per axis. Zero when no touch stick is held.

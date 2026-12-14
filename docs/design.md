@@ -15,6 +15,7 @@ Abilities found later reopen sealed areas on earlier planets.
 
 ## Flights: short scrolling shooters (not endless runners)
 - Pick a route, then fly a fixed run to a defined destination. Free movement, shooting, dodging.
+- Controls: relative drag (ship follows finger movement), auto-fire, double-tap to dash (brief invulnerability, cooldown).
 - Horizontal, vertical and mixed scrolling. Vertical stretches are short, with a zoomed-out camera *(proposed)*.
 - Hazards: asteroids, debris fields, dark-matter clouds (slow + drain shield), black holes (pull).
 - Enemies with distinct patterns (rusher, turret, weaver, swarm).
@@ -27,6 +28,7 @@ Abilities found later reopen sealed areas on earlier planets.
 - Side-view 2D map that connects in all directions: rooms, shafts, loops back, shortcuts.
 - Path: landing site → exploration, combat, environmental puzzles → ability gates → **boss**. Defeating the boss claims the planet (colony established).
 - Each planet: its own palette, 1 main material, 2–3 enemy types, 1 hazard, 3–4 connected areas, 1–2 secrets, 1 boss with distinct attacks and mechanics.
+- Controls: player picks a scheme in settings: A) stick + jump/attack/ability buttons (default), B) hold zones to walk, tap to attack, swipe up to jump, swipe down to drop.
 - Controls forgive mistakes: coyote time, jump buffer, soft auto-aim, few precision jumps. The challenge is combat, puzzles and exploration.
 - Ability gates, e.g. Thermal plating (heat vents), Grapple (chasms), Ion key (sealed doors).
 - Death: respawn at the last beacon, keep everything *(proposed)*.

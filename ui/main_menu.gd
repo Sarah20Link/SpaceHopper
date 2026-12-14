@@ -12,10 +12,9 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	center.add_child(box)
-	_add(box, "Flight A: relative drag", func(): _go(FLIGHT, "flight", InputRouter.FlightScheme.RELATIVE_DRAG))
-	_add(box, "Flight B: stick + buttons", func(): _go(FLIGHT, "flight", InputRouter.FlightScheme.STICK))
-	_add(box, "Planet A: stick + buttons", func(): _go(PLANET, "planet", InputRouter.PlanetScheme.STICK_BUTTONS))
-	_add(box, "Planet B: zones + swipe", func(): _go(PLANET, "planet", InputRouter.PlanetScheme.ZONES_SWIPE))
+	_add(box, "Flight (drag, double-tap dash)", func(): get_tree().change_scene_to_file(FLIGHT))
+	_add(box, "Planet A: stick + buttons", func(): _go(PLANET, InputRouter.PlanetScheme.STICK_BUTTONS))
+	_add(box, "Planet B: zones + swipe", func(): _go(PLANET, InputRouter.PlanetScheme.ZONES_SWIPE))
 
 
 func _add(box: Container, text: String, cb: Callable) -> void:
@@ -26,9 +25,6 @@ func _add(box: Container, text: String, cb: Callable) -> void:
 	box.add_child(b)
 
 
-func _go(scene: String, mode: String, scheme: int) -> void:
-	if mode == "flight":
-		InputRouter.flight_scheme = scheme
-	else:
-		InputRouter.planet_scheme = scheme
+func _go(scene: String, scheme: int) -> void:
+	InputRouter.planet_scheme = scheme
 	get_tree().change_scene_to_file(scene)

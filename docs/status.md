@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** M1 touch prototype: built and running on the Android emulator. Waiting for the user to try the 4 schemes and pick one per mode.
+**Phase:** M1 done (provisional, emulator only). Flight: drag + double-tap dash. Planet: both schemes as a setting. Next: M2 vertical slice.
 **Last update:** 2026-12-14
 
 ## Done
@@ -18,7 +18,7 @@
 - Pilot run frames need a hand-polish pass later (3 px legs).
 
 ## Needs user
-- Try the schemes, pick one per mode. Android phone for real-device test.
+- Real-device test when a borrowed or test Android phone is available.
 
 ## Next
 - M2 vertical slice with the chosen schemes.
