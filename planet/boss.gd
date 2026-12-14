@@ -42,6 +42,10 @@ func _ready() -> void:
 	reset()
 
 
+func is_dormant() -> bool:
+	return _state == State.DORMANT
+
+
 func _contact_area() -> Area2D:
 	_contact = Area2D.new()
 	_contact.collision_layer = 0

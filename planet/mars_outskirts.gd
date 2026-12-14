@@ -8,6 +8,7 @@ const BOSS := preload("res://planet/rust_warden.tres")
 const T := MapParser.TILE
 const PICKUPS := {"o": &"ore_iron", "d": &"data_core", "M": &"module_thermal"}
 const FLAG_GATE := &"gate_heat_open"
+const BG_Y := 0.08  ## vertical camera factor for backdrops, clamped so mesas stay in view
 const FLAG_BOSS := &"boss_rust_warden_defeated"
 
 @export var look_ahead := 40.0
@@ -43,6 +44,8 @@ func _ready() -> void:
 	_hud.set_hp(_pilot.hp, _pilot.max_hp)
 	_build_entities()
 	_cam0 = _camera.get_screen_center_position()
+	if Platform.has_signal(&"suspended"):
+		Platform.connect(&"suspended", _hud.pause)
 
 
 func _exit_tree() -> void:
@@ -57,7 +60,7 @@ func _process(delta: float) -> void:
 	for b: Array in _bg:
 		var f: float = b[1]
 		var w: float = (b[0] as Sprite2D).texture.get_width()
-		(b[0] as Sprite2D).position = Vector2(-fposmod(c.x * f, w) - w, b[2] - (c.y - _cam0.y) * f - b[3])
+		(b[0] as Sprite2D).position = Vector2(-fposmod(c.x * f, w) - w, b[2] - clampf((c.y - _cam0.y) * BG_Y, -24.0, 24.0) - b[3])
 
 
 func _physics_process(_delta: float) -> void:
@@ -212,23 +215,14 @@ func _build_entities() -> void:
 			g.box = Vector2(24, 48)
 			g.solid = true
 			g.position = MapParser.foot(c)
-			g.opened.connect(GameState.set_flag.bind(FLAG_GATE, true))
+			g.opened.connect(_on_gate_opened)
 			add_child(g)
 	if GameState.get_flag(FLAG_BOSS):
 		return
 	_lock_cells.assign(m.get("L", []))
 	for c: Vector2i in m.get("T", []):
-		var a := Area2D.new()
-		a.collision_layer = 0
-		a.collision_mask = 8
-		a.position = MapParser.foot(c) + Vector2(0, -48)
-		var cs := CollisionShape2D.new()
-		var r := RectangleShape2D.new()
-		r.size = Vector2(T, 96)
-		cs.shape = r
-		a.add_child(cs)
+		var a := _make_area(MapParser.foot(c) + Vector2(0, -48), Vector2(T, 96), Vector2.ZERO)
 		a.body_entered.connect(_on_arena_entered)
-		add_child(a)
 	for c: Vector2i in m.get("W", []):
 		_boss = Boss.new()
 		_boss.data = BOSS
@@ -239,17 +233,23 @@ func _build_entities() -> void:
 		add_child(_boss)
 
 
-func _make_beacon(c: Vector2i) -> void:
+func _make_area(pos: Vector2, size: Vector2, shape_offset: Vector2) -> Area2D:
 	var a := Area2D.new()
 	a.collision_layer = 0
 	a.collision_mask = 8
-	a.position = MapParser.foot(c)
+	a.position = pos
 	var cs := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
-	r.size = Vector2(20, 32)
+	r.size = size
 	cs.shape = r
-	cs.position = Vector2(0, -16)
+	cs.position = shape_offset
 	a.add_child(cs)
+	add_child(a)
+	return a
+
+
+func _make_beacon(c: Vector2i) -> void:
+	var a := _make_area(MapParser.foot(c), Vector2(20, 32), Vector2(0, -16))
 	var s := Art.sprite({&"b": &"beacon"})
 	s.stop()
 	s.frame = 0
@@ -264,14 +264,19 @@ func _make_beacon(c: Vector2i) -> void:
 			PlanetFx.sfx(&"sfx_pickup")
 			_hud.banner("Checkpoint saved", 1.5))
 	_beacons.append({"sprite": s})
-	add_child(a)
 
 
 # ---------------------------------------------------------------- events
 
 func _on_pickup(kind: StringName) -> void:
+	SaveService.save_game()
 	if kind == &"module_thermal":
 		_hud.banner("Thermal Plating acquired: heat no longer hurts you")
+
+
+func _on_gate_opened() -> void:
+	GameState.set_flag(FLAG_GATE, true)
+	SaveService.save_game()
 
 
 func _set_lock(on: bool) -> void:
@@ -284,7 +289,7 @@ func _set_lock(on: bool) -> void:
 
 
 func _on_arena_entered(b: Node2D) -> void:
-	if b is Pilot and not _locked and is_instance_valid(_boss):
+	if b is Pilot and is_instance_valid(_boss) and BossData.can_lock(_locked, GameState.get_flag(FLAG_BOSS), _boss.is_dormant()):
 		_set_lock(true)
 		_boss.start()
 		_hud.set_boss(_boss.hp, _boss.data.max_hp, true)
@@ -296,10 +301,11 @@ func _on_boss_defeated() -> void:
 	_set_lock(false)
 	_hud.set_boss(0, 1, false)
 	_hud.banner("Rust Warden defeated: +%d RP" % GameState.balance.rp_boss, 4.0)
+	SaveService.save_game()
 
 
 func _on_pilot_died() -> void:
-	if _locked:
+	if _locked and is_instance_valid(_boss) and not GameState.get_flag(FLAG_BOSS):
 		_set_lock(false)
 		_boss.reset()
 		_hud.set_boss(0, 1, false)

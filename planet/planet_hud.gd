@@ -177,6 +177,10 @@ func _build_overlays() -> void:
 	_root.add_child(_pause_panel)
 
 
+func pause() -> void:
+	_set_paused(true)
+
+
 func _set_paused(on: bool) -> void:
 	if on:  # let go of everything held so nothing sticks while paused
 		InputRouter.touch_move = Vector2.ZERO

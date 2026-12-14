@@ -38,3 +38,10 @@ func test_boss_phase_selection() -> void:
 	runner.check(d.phase_index(0.4) == 1 and d.phase_index(0.01) == 1, "phase 2 below 50%")
 	runner.check(d.phases[1].attacks.has(&"slam") and not d.phases[0].attacks.has(&"slam"), "slam only in phase 2")
 	runner.check(float(d.phases[1].telegraph) < float(d.phases[0].telegraph), "phase 2 telegraph shorter")
+
+
+func test_boss_relock_guard() -> void:
+	runner.check(BossData.can_lock(false, false, true), "fresh boss locks arena")
+	runner.check(not BossData.can_lock(true, false, true), "already locked")
+	runner.check(not BossData.can_lock(false, false, false), "no relock while dying")
+	runner.check(not BossData.can_lock(false, true, true), "no relock after defeat")

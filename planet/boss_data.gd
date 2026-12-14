@@ -20,3 +20,8 @@ func phase_index(hp_fraction: float) -> int:
 		if hp_fraction <= float(phases[i].hp_below):
 			idx = i
 	return idx
+
+
+## Arena trigger may lock the room only for a fresh (dormant), undefeated boss.
+static func can_lock(locked: bool, defeated: bool, dormant: bool) -> bool:
+	return not locked and not defeated and dormant
