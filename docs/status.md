@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** M2 vertical slice in progress. M1 controls provisional (emulator only).
+**Phase:** M2 vertical slice playable end to end on the emulator (title → intro → dock → Mars Outskirts → dock → routes → flight). Polish pass + review next.
 **Last update:** 2026-12-14
 
 ## Done
@@ -11,11 +11,15 @@
 - Android debug APK builds (export templates 4.8, build-tools 36.1.0 installed) and runs at 60 fps
   on the emulator (Medium_Phone_API_37.0, 1600x720 landscape).
 
-## Known issues
-- Pilot spawns close to the left wall (planet proto).
-- No project icon yet (export warning only).
-- Multi-touch (stick + jump at once) not verifiable on the emulator; needs a real phone.
-- Pilot run frames need a hand-polish pass later (3 px legs).
+## Known issues / polish list (M2)
+- Button text (cream on gold) has low contrast; use dark text on gold buttons.
+- Route select: hazard icons missing (empty row), no background; plain.
+- Flight HUD: hull/shield bars read as one block; dark-matter zone is a flat rectangle.
+- Nebula dimmed and paint tint lightened at runtime (ponytail notes in flight.gd); cleaner art fix later.
+- Planet: background layers drift down when the camera climbs (less mesa on the plateau).
+- Thermal gate, Rust Warden fight, towed-back path: tested in code/headless only, not yet played by a human.
+- Multi-touch unverified (emulator = one finger). No project icon yet.
+- SFX not yet listened to.
 
 ## Needs user
 - Real-device test when a borrowed or test Android phone is available.
