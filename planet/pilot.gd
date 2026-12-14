@@ -13,6 +13,8 @@ signal died
 @export var gravity := 900.0
 @export var max_fall_speed := 380.0
 @export var jump_velocity := -330.0
+@export var air_jumps := 1            ## extra mid-air jumps, reset on landing
+@export var double_jump_velocity := -280.0
 @export var jump_cut := 0.45          ## vy multiplier when jump released early
 @export var coyote_time := 0.1
 @export var jump_buffer := 0.12
@@ -78,6 +80,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_assist.coyote_time = coyote_time
 	_assist.buffer_time = jump_buffer
+	_assist.air_jumps = air_jumps
 	var dir := InputRouter.move()
 	var jump_held := Input.is_action_pressed("jump")
 	var jump_edge := jump_held and not _jump_was
@@ -119,8 +122,11 @@ func _physics_process(delta: float) -> void:
 			drop()
 			want_jump = false
 		if _assist.tick(delta, is_on_floor(), want_jump):
-			velocity.y = jump_velocity
+			velocity.y = double_jump_velocity if _assist.air_jumped else jump_velocity
 			PlanetFx.sfx(&"sfx_jump")
+			if _assist.air_jumped:
+				PlanetFx.puff(get_parent(), position)
+				_sprite.play(&"jump")
 		if jump_released and velocity.y < 0.0:
 			velocity.y *= jump_cut
 

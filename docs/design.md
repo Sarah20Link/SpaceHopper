@@ -62,4 +62,4 @@ New game → 3 intro cards → **Mars Colony dock** (ship screen: repair, builde
   the **Rust Warden** mini-boss arena. Back to the dock via the landing pad.
 - Launch → route select (2 routes: Safe / Risky) → flight → **Phobos Relay** dock (ship screen only; no exploration in
   the slice) → can fly back to Mars.
-- Pilot base moves: run, jump, blaster, dash. Ability found: Thermal Plating.
+- Pilot base moves: run, jump (+ one air jump / double jump), blaster, dash. Ability found: Thermal Plating.
