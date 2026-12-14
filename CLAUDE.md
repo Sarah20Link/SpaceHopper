@@ -1,5 +1,4 @@
 # SpaceHopper — agent instructions
-(Draft. Becomes /CLAUDE.md after approval.)
 
 Free-to-play 2D space game: scrolling-shooter flights + side-view Metroidvania planets (boss claims each), Godot 4.8 + GDScript, Android/iOS landscape.
 Read `docs/status.md` first; design in `docs/design.md`; decisions in `docs/decisions.md`.
