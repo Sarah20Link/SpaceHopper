@@ -1,0 +1,13 @@
+#!/bin/bash
+# Build the Android debug APK. Clears Godot's export cache first: it can keep stale
+# converted .tres files when only their script changed (seen with RouteData.hazards).
+set -e
+cd "$(dirname "$0")/.."
+export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-$HOME/.android/debug.keystore}
+export GODOT_ANDROID_KEYSTORE_DEBUG_USER=${GODOT_ANDROID_KEYSTORE_DEBUG_USER:-androiddebugkey}
+export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=${GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD:-android}
+export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk}
+export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64}
+rm -rf .godot/exported
+mkdir -p build/android
+godot --headless --export-debug "Android" build/android/spacehopper-debug.apk

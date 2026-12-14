@@ -35,5 +35,4 @@
 | 6 | Integration, APK, review | Overwatch + Reviewer | project.godot, glue |
 
 ## Build APK
-GODOT_ANDROID_KEYSTORE_DEBUG_PATH=~/.android/debug.keystore GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
-GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android ANDROID_HOME=~/Android/Sdk godot --headless --export-debug Android build/android/spacehopper-debug.apk
+`tools/build_apk.sh` (clears Godot's export cache first; stale cache once dropped route hazards).

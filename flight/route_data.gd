@@ -4,7 +4,7 @@ extends Resource
 
 @export var id: StringName
 @export var title := ""
-@export var hazards: PackedStringArray = []  ## labels for the route card
+@export var hazards := PackedStringArray()  ## labels for the route card
 @export var duration := 100.0
 ## RP expected from shooting things (arrival bonus is added on top, from balance).
 @export var rp_min := 0

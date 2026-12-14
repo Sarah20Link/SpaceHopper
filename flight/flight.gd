@@ -94,7 +94,7 @@ class Mover extends Area2D:
 		area_entered.connect(func(o: Area2D) -> void: hit.emit(self, o))
 
 
-## Two tiled copies of a screen-sized texture scrolling left.
+## Three tiled copies of a 480px texture scrolling left (covers wide phones, up to 960px of view).
 class Scroller extends Node2D:
 	var speed := 10.0
 
@@ -102,7 +102,7 @@ class Scroller extends Node2D:
 		for s in get_children():
 			s.position.x -= speed * delta
 			if s.position.x <= -480.0:
-				s.position.x += 960.0
+				s.position.x += 1440.0
 
 
 ## Organic dithered blob of dark matter (overlapping circles), palette colours only.
@@ -174,7 +174,7 @@ func _build_background() -> void:
 	for pair: Array in [[&"space_far", 12.0], [&"space_nebula", 30.0]]:
 		var sc := Scroller.new()
 		sc.speed = pair[1]
-		for i in 2:
+		for i in 3:
 			var s := Sprite2D.new()
 			s.texture = Art.texture(pair[0])
 			s.centered = false
