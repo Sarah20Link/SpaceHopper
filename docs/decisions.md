@@ -1,0 +1,24 @@
+# Decisions
+
+Format: date — decision — why. (P) = proposed, awaiting approval.
+
+- 2026-12-14 — Engine: Godot 4.8 stable + GDScript — installed stable release, mandated by brief.
+- 2026-12-14 — Graphify not used — it has no GDScript parser (`.gd` unclassified).
+- 2026-12-14 — No Blender/TextureCraft/MaterialCraft for now — all candidate styles are 2D.
+- 2026-12-14 — AniCraft via headless CLI, not MCP — tested working, fewer tokens; Python fallback kept.
+- 2026-12-14 (P) — No test-framework dependency; own headless test runner — avoids an install, enough for logic tests.
+- 2026-12-14 (P) — Four autoloads only (GameState, SaveService, Platform, Monetization) — keeps global state small and clear.
+- 2026-12-14 (P) — Save: versioned JSON, temp-file + rename, backup fallback — survives interrupted saves.
+- 2026-12-14 (P) — Free external agents (Codex, Antigravity) for simple self-contained tasks via prompts in `docs/external-tasks.md`; output reviewed before merge.
+- 2026-12-14 — Art direction: **B+** (pixel art, refined). Pixel sprites + limited master palette; important characters larger
+  (ship ~48x32, enemies ~32x32), not locked to 16x16; layered parallax planet backgrounds; smoother animation;
+  crisp non-pixel UI font (Lato, OFL); selective subtle lighting only. Colours: vivid, saturated, hue-shifted ramps
+  (galaxy/planet-photo liveliness), not pastel; purple only as shadow hue / nebula accent. Native 480x270, integer 4x.
+  — user choice; pending final OK on the B+ concept sheet (concepts/bplus/).
+- 2026-12-14 — Planets are **side-view Metroidvania** (interconnected map, ability gates, environmental puzzles) — user choice: fits exploration and gating plus B+ pixel art. Accepted risk: touch jumping; mitigated by forgiving jump design and phone-tested control prototypes in M1.
+- 2026-12-14 — **One boss per planet**; beating it claims the planet. Scope addition approved by user (3 bosses). One shared boss setup (data-driven phases), unique attacks and art per boss.
+- 2026-12-14 — Flights are **short scrolling shooters** with route select and a destination, not endless runners.
+- 2026-12-14 — Vertical slice adds **one mini-boss / representative boss encounter**.
+- 2026-12-14 — UI text is exempt from the 'every pixel in palette' rule (Godot anti-aliases fonts); all sprites and tiles stay palette-only. Planets need 2–3 fill-tile variants to avoid visible repetition.
+- 2026-12-14 — B+ concept approved by user. Palette toned down ~5–10% (less bright/neon, same hues and liveliness).
+- 2026-12-14 — On planets the player is a **pilot on foot** (runs, jumps, fights); the ship stays at the landing site.
