@@ -32,8 +32,14 @@ func _exit_tree() -> void:
 		InputRouter.set_action(&"jump", false)
 
 
-func _left_edge() -> float:
-	return global_position.x + size.x * left_fraction
+## Local x where the walk zone starts: left side, or right side when left-handed.
+func _zone_x0() -> float:
+	return size.x * (1.0 - left_fraction) if InputRouter.left_handed else 0.0
+
+
+func _in_move_zone(p: Vector2) -> bool:
+	var lx := p.x - global_position.x - _zone_x0()
+	return lx >= 0.0 and lx < size.x * left_fraction
 
 
 func _input(event: InputEvent) -> void:
@@ -43,7 +49,7 @@ func _input(event: InputEvent) -> void:
 			for c in ignore:
 				if c.get_global_rect().has_point(p):
 					return
-			if p.x < _left_edge():
+			if _in_move_zone(p):
 				if _move_idx == -1:
 					_move_idx = event.index
 					_set_move(p)
@@ -73,7 +79,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _set_move(p: Vector2) -> void:
-	InputRouter.touch_move = Vector2(-1.0 if p.x < _left_edge() * 0.5 else 1.0, 0.0)
+	var lx := p.x - global_position.x - _zone_x0()
+	InputRouter.touch_move = Vector2(-1.0 if lx < size.x * left_fraction * 0.5 else 1.0, 0.0)
 	queue_redraw()
 
 
@@ -89,6 +96,7 @@ func _end_act(p: Vector2) -> void:
 
 func _draw() -> void:
 	var w := size.x * left_fraction
+	draw_set_transform(Vector2(_zone_x0(), 0))  # walk zone moves; its < > order stays
 	var on := _move_idx != -1
 	var c := Color(1, 1, 1, 0.12)
 	draw_rect(Rect2(0, 52, w * 0.5, size.y - 52), c, false)
@@ -96,4 +104,6 @@ func _draw() -> void:
 	var f := ThemeDB.fallback_font
 	draw_string(f, Vector2(w * 0.25 - 4, size.y - 20), "<", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.5 if on else 0.25))
 	draw_string(f, Vector2(w * 0.75 - 4, size.y - 20), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.5 if on else 0.25))
-	draw_string(f, Vector2(size.x * 0.62, size.y - 20), "tap: shoot  swipe up: jump", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1, 0.3))
+	draw_set_transform(Vector2.ZERO)
+	var hint_x := size.x * (0.05 if InputRouter.left_handed else 0.62)
+	draw_string(f, Vector2(hint_x, size.y - 20), "tap: shoot  swipe up: jump", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 1, 1, 0.3))

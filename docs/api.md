@@ -6,7 +6,7 @@ Signal: `changed()` - emitted on any change.
 Fields (read-only for callers): rp:int, materials:Dictionary{&"iron":int}, shield:float (persists; hull is NOT stored,
 full each flight), owned_parts:Array[StringName], loadout:Dictionary (keys "hull","engine","weapon","shield","paint"),
 abilities:Array[StringName], flags:Dictionary, location:StringName (&"mars_dock"|&"phobos_dock"),
-settings:Dictionary (planet_scheme:int = InputRouter.PlanetScheme, sfx_volume:float), balance:Balance, in_progress:bool.
+settings:Dictionary (planet_scheme:int = InputRouter.PlanetScheme, sfx_volume:float, left_handed:bool = mirror planet touch layout, show_fps:bool = Platform FPS overlay; bools default false, non-bool loads as false), balance:Balance, in_progress:bool.
 Functions:
 - new_game() -> void            (starters owned+equipped, iron 0, shield full, in_progress=true)
 - add_rp(n:int) / add_material(id:StringName, n:int) -> void

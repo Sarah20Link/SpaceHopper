@@ -30,6 +30,17 @@ func _ready() -> void:
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc.custom_minimum_size.y = 24
 	add_child(_desc)
+	var flags := HBoxContainer.new()  # one row keeps the panel short on small phones
+	flags.add_theme_constant_override("separation", 6)
+	add_child(flags)
+	for pair: Array in [["Left-handed", "left_handed"], ["Show FPS", "show_fps"]]:
+		var c := CheckBox.new()
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.text = pair[0]
+		c.custom_minimum_size.y = UiUtil.MIN_TOUCH
+		c.button_pressed = GameState.settings.get(pair[1], false) == true
+		c.toggled.connect(_set_flag.bind(pair[1]))
+		flags.add_child(c)
 	add_child(UiUtil.label("SFX volume"))
 	var s := HSlider.new()
 	s.max_value = 1.0
@@ -53,6 +64,11 @@ func _close() -> void:
 func _set_scheme(i: int) -> void:
 	GameState.settings["planet_scheme"] = i
 	_desc.text = DESC[i]
+	_commit()
+
+
+func _set_flag(on: bool, key: String) -> void:
+	GameState.settings[key] = on
 	_commit()
 
 

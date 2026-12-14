@@ -14,7 +14,7 @@ var loadout: Dictionary = {}  # slot name ("hull", "engine", ...) -> part id
 var abilities: Array[StringName] = []
 var flags: Dictionary = {}  # story/area flags, collected pickup ids
 var location: StringName = &"mars_dock"  # "mars_dock" | "phobos_dock"
-var settings: Dictionary = {}  # planet_scheme: int, sfx_volume: float
+var settings: Dictionary = {}  # planet_scheme: int, sfx_volume: float, left_handed: bool, show_fps: bool
 ## True once new_game() or a successful load; Platform only saves then.
 var in_progress: bool = false
 
@@ -47,7 +47,7 @@ func new_game() -> void:
 	abilities = []
 	flags = {}
 	location = &"mars_dock"
-	settings = {"planet_scheme": 0, "sfx_volume": 1.0}
+	settings = {"planet_scheme": 0, "sfx_volume": 1.0, "left_handed": false, "show_fps": false}
 	in_progress = true
 	shield = ship_stats().shield_max
 	changed.emit()
@@ -230,6 +230,8 @@ func from_dict(d: Dictionary) -> bool:
 	location = loc if loc in DOCKS else &"mars_dock"
 	for k: Variant in d.get("settings", {}):
 		settings[k] = d.settings[k]
+	for k in ["left_handed", "show_fps"]:
+		settings[k] = typeof(settings.get(k)) == TYPE_BOOL and settings[k]  # anything but a real bool is off
 	shield = clampf(float(d.get("shield", 0.0)), 0.0, ship_stats().shield_max)
 	changed.emit()
 	return true

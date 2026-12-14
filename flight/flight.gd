@@ -2,7 +2,7 @@ class_name Flight
 extends Node2D
 ## Production flight: drag + auto-fire + double-tap dash. Route data from flight/routes/.
 
-const SCREEN := Vector2(480, 270)
+const BASE := Vector2(480, 270)  ## design viewport; taller/wider windows expand it
 # Layers: 1 player, 2 hazards (asteroid/enemy), 3 player bullets, 4 enemy bullets.
 const L_PLAYER := 1
 const L_HAZARD := 2
@@ -42,6 +42,7 @@ const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const DARK_A := Color("5e1c7a")
 const DARK_B := Color("2c1549")
 
+var screen := BASE  ## visible size, read once in _ready (ponytail: no live resize; rotation is locked)
 var route: RouteData
 var dest: StringName = &"phobos_dock"
 var hull := 0.0
@@ -147,11 +148,17 @@ class DarkZone extends Node2D:
 
 
 ## Total RP added to the wallet: collected RP, plus the bonus only on arrival.
+## Ship position kept fully inside the screen.
+static func clamp_ship(p: Vector2, hit: Vector2, area: Vector2) -> Vector2:
+	return p.clamp(hit * 0.5, area - hit * 0.5)
+
+
 static func payout(collected: int, bonus: int, arrived: bool) -> int:
 	return collected + (bonus if arrived else 0)
 
 
 func _ready() -> void:
+	screen = get_viewport().get_visible_rect().size
 	gs = get_node("/root/GameState")
 	_router = get_node("/root/InputRouter")
 	if not gs.in_progress:
@@ -180,6 +187,7 @@ func _build_background() -> void:
 			s.texture = Art.texture(pair[0])
 			s.centered = false
 			s.position.x = i * 480.0
+			s.scale.y = maxf(screen.y / BASE.y, 1.0)  # stretch vertically to cover tall screens
 			if pair[0] == &"space_nebula":
 				s.modulate.a = 0.35  # ponytail: dimmed at runtime; a sparser gameplay nebula sheet from the Artist would be cleaner
 			sc.add_child(s)
@@ -190,7 +198,7 @@ func _build_ship() -> void:
 	_ship = Area2D.new()
 	_ship.collision_layer = L_PLAYER
 	_ship.collision_mask = 0
-	_ship.position = Vector2(60, SCREEN.y / 2)
+	_ship.position = Vector2(60, screen.y / 2)
 	var spr := Art.sprite({&"fly": &"ship_player"})
 	spr.modulate = Color.WHITE.lerp(stats.paint_color, 0.25)  # ponytail: light tint; real paint = palette-swapped stripe layer later
 	_ship.add_child(spr)
@@ -369,7 +377,7 @@ func _move_ship(delta: float) -> void:
 			invuln = invuln_time
 			_sfx(&"sfx_dash")
 	_dash_requested = false
-	_ship.position = p.clamp(SHIP_HIT * 0.5, SCREEN - SHIP_HIT * 0.5)
+	_ship.position = clamp_ship(p, SHIP_HIT, screen)
 	_ship.modulate.a = 0.5 if invuln > 0.0 else 1.0
 
 
@@ -390,14 +398,14 @@ func _spawn(delta: float) -> void:
 	if asteroid_cd <= 0.0:
 		asteroid_cd = route.asteroid_interval * randf_range(0.6, 1.4)
 		var idx := _pick_size()
-		_asteroid(idx, Vector2(SCREEN.x + 20, randf_range(16.0, SCREEN.y - 16.0)),
+		_asteroid(idx, Vector2(screen.x + 20, randf_range(16.0, screen.y - 16.0)),
 				Vector2(-randf_range(asteroid_speed_min, asteroid_speed_max), 0))
 	if route.weaver_interval > 0.0:
 		weaver_cd -= delta
 		if weaver_cd <= 0.0:
 			weaver_cd = route.weaver_interval
-			var y := randf_range(weaver_amplitude + 20, SCREEN.y - weaver_amplitude - 20)
-			var w := _mover("weaver", Vector2(SCREEN.x + 20, y), Vector2(-weaver_speed, 0), Vector2(22, 18), L_HAZARD, L_PLAYER, &"weaver")
+			var y := randf_range(weaver_amplitude + 20, screen.y - weaver_amplitude - 20)
+			var w := _mover("weaver", Vector2(screen.x + 20, y), Vector2(-weaver_speed, 0), Vector2(22, 18), L_HAZARD, L_PLAYER, &"weaver")
 			w.hp = weaver_hp
 			w.dmg = enemy_bullet_damage
 			w.base_y = y
@@ -406,7 +414,7 @@ func _spawn(delta: float) -> void:
 		if dark_cd <= 0.0:
 			dark_cd = route.dark_interval
 			var z := DarkZone.new()
-			z.position = Vector2(SCREEN.x + 10, randf_range(0.0, SCREEN.y - z.size.y))
+			z.position = Vector2(screen.x + 10, randf_range(0.0, screen.y - z.size.y))
 			add_child(z)
 			_zones.append(z)
 
@@ -456,7 +464,7 @@ func _step_mover(m: Mover, delta: float) -> void:
 			var b := _mover("ebullet", m.position, dir * enemy_bullet_speed, Vector2(6, 6), L_EBULLET, L_PLAYER, &"bullet_enemy")
 			b.dmg = enemy_bullet_damage
 			_sfx(&"sfx_enemy_shoot")
-	if not Rect2(-Vector2.ONE * MARGIN, SCREEN + Vector2.ONE * MARGIN * 2.0).has_point(m.position):
+	if not Rect2(-Vector2.ONE * MARGIN, screen + Vector2.ONE * MARGIN * 2.0).has_point(m.position):
 		m.queue_free()
 
 

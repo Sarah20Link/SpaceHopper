@@ -60,8 +60,10 @@ static func overlay(root: Control, content: Control) -> Control:
 	return dim
 
 
-## Push saved settings to the engine: SFX volume on Master, planet scheme on the router.
+## Push saved settings to the engine: SFX volume on Master, planet scheme and handedness on the router, FPS overlay.
 static func apply_settings() -> void:
 	var v: float = GameState.settings.get("sfx_volume", 1.0)
 	AudioServer.set_bus_volume_db(0, maxf(linear_to_db(v), -80.0))
 	InputRouter.planet_scheme = int(GameState.settings.get("planet_scheme", 0))
+	InputRouter.left_handed = GameState.settings.get("left_handed", false) == true
+	Platform.set_fps_visible(GameState.settings.get("show_fps", false) == true)

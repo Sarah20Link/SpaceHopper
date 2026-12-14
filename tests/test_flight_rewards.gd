@@ -28,3 +28,20 @@ func test_dock_validation() -> void:
 	runner.check(RouteData.dest_for(&"mars_dock", &"bogus") == &"phobos_dock", "bad dest -> other dock")
 	runner.check(RouteData.dest_for(&"bogus", null) == &"phobos_dock", "bad from and null dest")
 	runner.check(RouteData.dest_for(&"mars_dock", &"mars_dock") == &"phobos_dock", "same dock -> other")
+
+
+func test_clamp_ship_tall_screen() -> void:
+	var hit := Vector2(30, 14)
+	runner.check(Flight.clamp_ship(Vector2(-5, 999), hit, Vector2(480, 360)) == Vector2(15, 353), "ship clamps to the taller screen")
+	runner.check(Flight.clamp_ship(Vector2(100, 300), hit, Vector2(480, 360)) == Vector2(100, 300), "y beyond 270 is legal on 4:3")
+
+
+func test_settings_flags_validated() -> void:
+	var gs: Node = load("res://autoload/game_state.gd").new()
+	gs.new_game()
+	runner.check(gs.settings.left_handed == false and gs.settings.show_fps == false, "new flags default off")
+	var d: Dictionary = gs.to_dict()
+	d.settings = {"left_handed": "yes", "show_fps": true}
+	gs.from_dict(d)
+	runner.check(gs.settings.left_handed == false and gs.settings.show_fps == true, "non-bool flag loads as off, bool kept")
+	gs.free()

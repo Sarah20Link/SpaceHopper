@@ -206,8 +206,8 @@ func _layout() -> void:
 	_pause_panel.position = (vp - Vector2(160, 130)) / 2.0
 	var br := sa.end - Vector2(8, 8)
 	if _stick:
-		_stick.position = Vector2(sa.position.x, sa.position.y + 56)
 		_stick.size = Vector2(sa.size.x * 0.4, sa.size.y - 56)
+		_stick.position = Vector2(_mx(sa, sa.position.x, _stick.size.x), sa.position.y + 56)
 		_place(&"jump", br - Vector2(52, 52), 52)
 		_place(&"attack", br - Vector2(52 + 56, 46), 46)
 		_place(&"ability", br - Vector2(48 + 6, 52 + 52), 48)
@@ -217,5 +217,10 @@ func _layout() -> void:
 
 func _place(action: StringName, pos: Vector2, s: float) -> void:
 	var b: TouchButton = _buttons[action]
-	b.position = pos
+	b.position = Vector2(_mx(Platform.safe_area(), pos.x, s) if _stick else pos.x, pos.y)
 	b.size = Vector2(s, s)
+
+
+## x of a width-w item whose right-handed x (relative to the screen origin) is `x`, mirrored inside `sa` when left-handed.
+func _mx(sa: Rect2, x: float, w: float) -> float:
+	return sa.position.x + sa.end.x - x - w if InputRouter.left_handed else x

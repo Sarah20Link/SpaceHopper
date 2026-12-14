@@ -12,6 +12,8 @@ const ACTIONS := {
 }
 
 var planet_scheme: PlanetScheme = PlanetScheme.STICK_BUTTONS
+## Mirror the planet touch layout (stick right, buttons left). Set from GameState.settings.left_handed.
+var left_handed := false
 
 ## Analog move from a touch stick, -1..1 per axis. Zero when no touch stick is held.
 var touch_move := Vector2.ZERO
