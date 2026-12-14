@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RouteData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://flight/route_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"risky"
+title = "Risky route"
+hazards = PackedStringArray("Asteroid belt", "Weavers", "Dark matter")
+duration = 120.0
+rp_min = 25
+rp_max = 45
+asteroid_interval = 0.9
+asteroid_weights = PackedFloat32Array(0.35, 0.4, 0.25)
+weaver_interval = 3.5
+dark_matter = true

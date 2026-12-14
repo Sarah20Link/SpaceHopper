@@ -1,0 +1,521 @@
+class_name Flight
+extends Node2D
+## Production flight: drag + auto-fire + double-tap dash. Route data from flight/routes/.
+
+const SCREEN := Vector2(480, 270)
+# Layers: 1 player, 2 hazards (asteroid/enemy), 3 player bullets, 4 enemy bullets.
+const L_PLAYER := 1
+const L_HAZARD := 2
+const L_PBULLET := 4
+const L_EBULLET := 8
+
+@export var key_speed := 140.0
+@export var bullet_speed := 320.0
+@export var asteroid_speed_min := 50.0
+@export var asteroid_speed_max := 110.0
+@export var weaver_speed := 45.0
+@export var weaver_amplitude := 50.0
+@export var weaver_freq := 2.0
+@export var weaver_hp := 20.0
+@export var weaver_fire_interval := 1.6
+@export var enemy_bullet_speed := 90.0
+@export var enemy_bullet_damage := 10.0
+@export var dash_distance := 70.0
+@export var dash_time := 0.15
+@export var invuln_time := 0.5
+@export var dash_cooldown := 2.0
+@export var double_tap_time := 0.3
+@export var double_tap_distance := 24.0
+@export var spread_angle := 0.2
+@export var end_card_time := 2.5
+
+## Per asteroid size (small, medium, large): sprite id, hit box, hp, collision damage.
+const ASTEROIDS := [
+	[&"asteroid_s", 12.0, 10.0, 10.0],
+	[&"asteroid_m", 20.0, 20.0, 15.0],
+	[&"asteroid_l", 28.0, 30.0, 20.0],
+]
+const SHIP_HIT := Vector2(30, 14)
+const MARGIN := 30.0
+const PAUSE_SIZE := Vector2(28, 28)
+const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+const DARK_A := Color("5e1c7a")
+const DARK_B := Color("2c1549")
+
+var route: RouteData
+var dest: StringName = &"phobos_dock"
+var hull := 0.0
+var hull_max := 1.0
+var shield_max := 0.0
+var rp := 0
+var elapsed := 0.0
+var state := "flying"  # flying | arrived | towed
+var invuln := 0.0
+var dash_cd := 0.0
+var dash_left := 0.0
+var dash_vel := Vector2.ZERO
+var fire_cd := 0.0
+var asteroid_cd := 1.0
+var weaver_cd := 4.0
+var dark_cd := 6.0
+var stats: Dictionary
+var gs: Node  ## GameState; injectable for tests
+var _router: Node  ## autoloads are looked up by path so this script also compiles under -s
+var _drag_dir := Vector2.RIGHT
+var _dash_requested := false
+var _last_tap_time := -1.0
+var _last_tap_pos := Vector2.ZERO
+var _ship: Area2D
+var _in_dark := false
+var _hull_bar: ProgressBar
+var _shield_bar: ProgressBar
+var _rp_label: Label
+var _prog: ProgressBar
+var _pause_btn: Button
+var _pause_menu: Control
+var _card: PanelContainer
+var _card_label: Label
+var _zones: Array[DarkZone] = []
+
+
+## Area2D with a velocity and a kind; reports overlaps upward via `hit`.
+class Mover extends Area2D:
+	signal hit(me: Mover, other: Area2D)
+	var vel := Vector2.ZERO
+	var kind := ""
+	var hp := 1.0
+	var dmg := 0.0
+	var size_idx := 0
+	var age := 0.0
+	var base_y := 0.0
+	var fire_t := 0.0
+
+	func _init() -> void:
+		area_entered.connect(func(o: Area2D) -> void: hit.emit(self, o))
+
+
+## Two tiled copies of a screen-sized texture scrolling left.
+class Scroller extends Node2D:
+	var speed := 10.0
+
+	func _process(delta: float) -> void:
+		for s in get_children():
+			s.position.x -= speed * delta
+			if s.position.x <= -480.0:
+				s.position.x += 960.0
+
+
+## Dithered translucent patch of dark matter, palette colours only.
+class DarkZone extends Node2D:
+	var size := Vector2(140, 100)
+	var vel := Vector2(-12, 0)
+
+	func rect() -> Rect2:
+		return Rect2(position, size)
+
+	func _process(delta: float) -> void:
+		position += vel * delta
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(DARK_B, 0.3))
+		var w := int(size.x / 2)
+		var h := int(size.y / 2)
+		for iy in h:
+			for ix in w:
+				var fade := minf(minf(ix, iy), minf(w - 1 - ix, h - 1 - iy)) / 8.0
+				if fade > (BAYER[(iy % 4) * 4 + ix % 4] + 0.5) / 16.0:
+					draw_rect(Rect2(ix * 2, iy * 2, 2, 2), Color(DARK_A if (ix + iy) % 3 else DARK_B, 0.6))
+
+
+## Total RP added to the wallet: collected RP, plus the bonus only on arrival.
+static func payout(collected: int, bonus: int, arrived: bool) -> int:
+	return collected + (bonus if arrived else 0)
+
+
+func _ready() -> void:
+	gs = get_node("/root/GameState")
+	_router = get_node("/root/InputRouter")
+	if not gs.in_progress:
+		gs.new_game()
+	var p := Scenes.payload
+	route = RouteData.load_route(p.get("route", &"safe"))
+	dest = p.get("to", RouteData.other_dock(gs.location))
+	stats = gs.ship_stats()
+	hull_max = stats.hull_max
+	hull = hull_max
+	shield_max = stats.shield_max
+	_build_background()
+	_build_ship()
+	_build_hud()
+
+
+func _build_background() -> void:
+	for pair: Array in [[&"space_far", 12.0], [&"space_nebula", 30.0]]:
+		var sc := Scroller.new()
+		sc.speed = pair[1]
+		for i in 2:
+			var s := Sprite2D.new()
+			s.texture = Art.texture(pair[0])
+			s.centered = false
+			s.position.x = i * 480.0
+			sc.add_child(s)
+		add_child(sc)
+
+
+func _build_ship() -> void:
+	_ship = Area2D.new()
+	_ship.collision_layer = L_PLAYER
+	_ship.collision_mask = 0
+	_ship.position = Vector2(60, SCREEN.y / 2)
+	var spr := Art.sprite({&"fly": &"ship_player"})
+	spr.modulate = stats.paint_color
+	_ship.add_child(spr)
+	_ship.add_child(_shape(SHIP_HIT))
+	add_child(_ship)
+
+
+func _shape(size: Vector2) -> CollisionShape2D:
+	var cs := CollisionShape2D.new()
+	var r := RectangleShape2D.new()
+	r.size = size
+	cs.shape = r
+	return cs
+
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var sa: Rect2 = get_node("/root/Platform").safe_area()
+	var hud := Control.new()
+	hud.position = sa.position
+	hud.size = sa.size
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(hud)
+	_pause_btn = Button.new()
+	_pause_btn.icon = Art.texture(&"icon_pause")
+	_pause_btn.size = PAUSE_SIZE
+	_pause_btn.position = Vector2(2, 2)
+	_pause_btn.pressed.connect(_pause)
+	hud.add_child(_pause_btn)
+	_hull_bar = _bar(hud, &"icon_hull", Vector2(34, 2), hull_max)
+	_shield_bar = _bar(hud, &"icon_shield", Vector2(34, 16), shield_max)
+	var rp_icon := TextureRect.new()
+	rp_icon.texture = Art.texture(&"icon_rp")
+	rp_icon.position = Vector2(sa.size.x - 70, 2)
+	hud.add_child(rp_icon)
+	_rp_label = Label.new()
+	_rp_label.position = Vector2(sa.size.x - 50, 2)
+	_rp_label.add_theme_font_size_override("font_size", 10)
+	hud.add_child(_rp_label)
+	_prog = ProgressBar.new()
+	_prog.position = Vector2(sa.size.x / 2 - 100, sa.size.y - 10)
+	_prog.size = Vector2(200, 6)
+	_prog.max_value = route.duration
+	_prog.show_percentage = false
+	hud.add_child(_prog)
+	var dest_label := Label.new()
+	dest_label.text = RouteData.DOCK_NAMES[dest]
+	dest_label.position = Vector2(sa.size.x / 2 + 104, sa.size.y - 15)
+	dest_label.add_theme_font_size_override("font_size", 10)
+	hud.add_child(dest_label)
+	_pause_menu = _popup(hud, sa.size)
+	var box := _pause_menu.get_child(0)
+	for pair: Array in [["Resume", _resume], ["Abort", func() -> void: _finish(false)]]:
+		var b := Button.new()
+		b.text = pair[0]
+		b.custom_minimum_size = Vector2(90, 28)
+		b.pressed.connect(pair[1])
+		box.add_child(b)
+	_pause_menu.hide()
+	_card = _popup(hud, sa.size)
+	_card_label = Label.new()
+	_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_card.get_child(0).add_child(_card_label)
+	_card.hide()
+	_update_hud()
+
+
+func _bar(parent: Control, icon: StringName, pos: Vector2, max_v: float) -> ProgressBar:
+	var t := TextureRect.new()
+	t.texture = Art.texture(icon)
+	t.position = pos
+	parent.add_child(t)
+	var b := ProgressBar.new()
+	b.position = pos + Vector2(18, 4)
+	b.size = Vector2(90, 8)
+	b.max_value = maxf(max_v, 1.0)
+	b.show_percentage = false
+	parent.add_child(b)
+	return b
+
+
+## Centered panel with a VBox as its only child; keeps running while the tree is paused.
+func _popup(parent: Control, area: Vector2) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.process_mode = Node.PROCESS_MODE_ALWAYS
+	p.add_child(VBoxContainer.new())
+	p.position = area / 2 - Vector2(90, 50)
+	p.custom_minimum_size = Vector2(180, 0)
+	parent.add_child(p)
+	return p
+
+
+func _pause() -> void:
+	if state == "flying":
+		get_tree().paused = true
+		_pause_menu.show()
+
+
+func _resume() -> void:
+	get_tree().paused = false
+	_pause_menu.hide()
+
+
+func _input(event: InputEvent) -> void:
+	if (event is InputEventScreenDrag or event is InputEventScreenTouch) \
+			and Rect2(_pause_btn.get_global_position(), PAUSE_SIZE).has_point(event.position):
+		return
+	if event is InputEventScreenDrag:
+		_router.add_drag(event.relative)
+		if event.relative.length() > 0.5:
+			_drag_dir = event.relative.normalized()
+	elif event is InputEventScreenTouch and event.pressed:
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _last_tap_time <= double_tap_time and event.position.distance_to(_last_tap_pos) <= double_tap_distance:
+			_dash_requested = true
+			_last_tap_time = -1.0
+		else:
+			_last_tap_time = now
+			_last_tap_pos = event.position
+
+
+func _physics_process(delta: float) -> void:
+	if state != "flying":
+		return
+	elapsed += delta
+	invuln = maxf(invuln - delta, 0.0)
+	dash_cd = maxf(dash_cd - delta, 0.0)
+	_update_dark(delta)
+	_move_ship(delta)
+	_auto_fire(delta)
+	_spawn(delta)
+	for n in get_children():
+		if n is Mover:
+			_step_mover(n, delta)
+	_update_hud()
+	if elapsed >= route.duration:
+		_finish(true)
+
+
+func _update_dark(delta: float) -> void:
+	_in_dark = false
+	for z in _zones.duplicate():
+		if z.position.x + z.size.x < -MARGIN:
+			_zones.erase(z)
+			z.queue_free()
+		elif z.rect().has_point(_ship.position):
+			_in_dark = true
+	if _in_dark:
+		gs.shield = maxf(gs.shield - route.dark_drain * delta, 0.0)
+
+
+func _move_ship(delta: float) -> void:
+	var p := _ship.position
+	if dash_left > 0.0:
+		dash_left -= delta
+		p += dash_vel * delta
+	else:
+		var slow := route.dark_slow if _in_dark else 1.0
+		p += _router.move() * key_speed * stats.speed_mult * delta * slow
+		p += _router.take_drag_delta() * stats.handling_mult * slow
+		if (Input.is_action_just_pressed("special") or _dash_requested) and dash_cd <= 0.0:
+			var dir: Vector2 = _router.move()
+			if dir == Vector2.ZERO:
+				dir = _drag_dir
+			dash_vel = dir.normalized() * dash_distance / dash_time
+			dash_left = dash_time
+			dash_cd = dash_cooldown
+			invuln = invuln_time
+			_sfx(&"sfx_dash")
+	_dash_requested = false
+	_ship.position = p.clamp(SHIP_HIT * 0.5, SCREEN - SHIP_HIT * 0.5)
+	_ship.modulate.a = 0.5 if invuln > 0.0 else 1.0
+
+
+func _auto_fire(delta: float) -> void:
+	fire_cd -= delta
+	if fire_cd > 0.0:
+		return
+	fire_cd = stats.fire_interval
+	var angles := [-spread_angle, 0.0, spread_angle] if stats.pattern == &"spread" else [0.0]
+	for a: float in angles:
+		var b := _mover("pbullet", _ship.position + Vector2(24, 0), Vector2(bullet_speed, 0).rotated(a), Vector2(8, 4), L_PBULLET, L_HAZARD, &"bullet_player")
+		b.dmg = stats.damage
+	_sfx(&"sfx_shoot")
+
+
+func _spawn(delta: float) -> void:
+	asteroid_cd -= delta
+	if asteroid_cd <= 0.0:
+		asteroid_cd = route.asteroid_interval * randf_range(0.6, 1.4)
+		var idx := _pick_size()
+		_asteroid(idx, Vector2(SCREEN.x + 20, randf_range(16.0, SCREEN.y - 16.0)),
+				Vector2(-randf_range(asteroid_speed_min, asteroid_speed_max), 0))
+	if route.weaver_interval > 0.0:
+		weaver_cd -= delta
+		if weaver_cd <= 0.0:
+			weaver_cd = route.weaver_interval
+			var y := randf_range(weaver_amplitude + 20, SCREEN.y - weaver_amplitude - 20)
+			var w := _mover("weaver", Vector2(SCREEN.x + 20, y), Vector2(-weaver_speed, 0), Vector2(22, 18), L_HAZARD, L_PLAYER, &"weaver")
+			w.hp = weaver_hp
+			w.dmg = enemy_bullet_damage
+			w.base_y = y
+	if route.dark_matter:
+		dark_cd -= delta
+		if dark_cd <= 0.0:
+			dark_cd = route.dark_interval
+			var z := DarkZone.new()
+			z.position = Vector2(SCREEN.x + 10, randf_range(0.0, SCREEN.y - z.size.y))
+			add_child(z)
+			_zones.append(z)
+
+
+func _pick_size() -> int:
+	var r := randf() * (route.asteroid_weights[0] + route.asteroid_weights[1] + route.asteroid_weights[2])
+	return 0 if r < route.asteroid_weights[0] else (1 if r < route.asteroid_weights[0] + route.asteroid_weights[1] else 2)
+
+
+func _asteroid(idx: int, pos: Vector2, vel: Vector2) -> void:
+	var a: Array = ASTEROIDS[idx]
+	var m := _mover("asteroid", pos, vel, Vector2(a[1], a[1]), L_HAZARD, L_PLAYER, a[0])
+	m.hp = a[2]
+	m.dmg = a[3]
+	m.size_idx = idx
+	var spr: AnimatedSprite2D = m.get_child(0)
+	spr.stop()
+	spr.frame = randi() % 2
+
+
+## Mover with a sprite (by manifest id) and its own collision shape node.
+func _mover(kind: String, pos: Vector2, vel: Vector2, hit_size: Vector2, layer: int, mask: int, sprite_id: StringName) -> Mover:
+	var m := Mover.new()
+	m.kind = kind
+	m.position = pos
+	m.vel = vel
+	m.collision_layer = layer
+	m.collision_mask = mask
+	var spr := Art.sprite({&"a": sprite_id})
+	# weaver art already faces left (manifest "faces"), toward the player.
+	m.add_child(spr)
+	m.add_child(_shape(hit_size))
+	m.hit.connect(_on_hit)
+	add_child(m)
+	return m
+
+
+func _step_mover(m: Mover, delta: float) -> void:
+	m.age += delta
+	m.position += m.vel * delta
+	if m.kind == "weaver":
+		m.position.y = m.base_y + sin(m.age * weaver_freq) * weaver_amplitude
+		m.fire_t += delta
+		if m.fire_t >= weaver_fire_interval:
+			m.fire_t = 0.0
+			var dir := (_ship.position - m.position).normalized()
+			var b := _mover("ebullet", m.position, dir * enemy_bullet_speed, Vector2(6, 6), L_EBULLET, L_PLAYER, &"bullet_enemy")
+			b.dmg = enemy_bullet_damage
+			_sfx(&"sfx_enemy_shoot")
+	if not Rect2(-Vector2.ONE * MARGIN, SCREEN + Vector2.ONE * MARGIN * 2.0).has_point(m.position):
+		m.queue_free()
+
+
+func _on_hit(me: Mover, other: Area2D) -> void:
+	if state != "flying" or me.is_queued_for_deletion():
+		return
+	match me.kind:
+		"pbullet":
+			if other is Mover and not other.is_queued_for_deletion():
+				me.queue_free()
+				other.hp -= me.dmg
+				if other.hp > 0.0:
+					_sfx(&"sfx_hit")
+				else:
+					_destroy(other, true)
+		"asteroid", "weaver", "ebullet":
+			if other == _ship:
+				if me.kind != "weaver":
+					_destroy(me, false) if me.kind == "asteroid" else me.queue_free()
+				take_damage(me.dmg)
+
+
+## Remove an enemy/asteroid with an explosion; shot ones pay RP and big asteroids split.
+func _destroy(m: Mover, shot: bool) -> void:
+	m.queue_free()
+	_explode(m.position)
+	if m.kind == "asteroid":
+		if shot and m.size_idx > 0:
+			for dy in [-25.0, 25.0]:
+				_asteroid.call_deferred(m.size_idx - 1, m.position, m.vel + Vector2(0, dy))
+		elif shot:
+			rp += gs.balance.rp_asteroid
+	elif shot:
+		rp += gs.balance.rp_enemy
+
+
+func _explode(pos: Vector2) -> void:
+	var e := Art.sprite({&"a": &"explosion"}, [&"a"])
+	e.position = pos
+	e.animation_finished.connect(e.queue_free)
+	add_child(e)
+	_sfx(&"sfx_explode")
+
+
+func take_damage(dmg: float) -> void:
+	if invuln > 0.0 or state != "flying":
+		return
+	var r := FlightDamage.apply(gs.shield, hull, dmg)
+	gs.shield = r.x
+	hull = r.y
+	_sfx(&"sfx_hit")
+	if hull <= 0.0:
+		_finish(false)
+
+
+func _finish(arrived: bool) -> void:
+	if state != "flying":
+		return
+	state = "arrived" if arrived else "towed"
+	get_tree().paused = false
+	_pause_menu.hide()
+	var bonus: int = gs.balance.rp_arrival_bonus
+	gs.add_rp(payout(rp, bonus, arrived))
+	var from: StringName = gs.location
+	if arrived:
+		gs.location = dest
+		_sfx(&"sfx_arrive")
+		_card_label.text = "Arrived at %s\nRP collected  +%d\nArrival bonus  +%d\nTotal  +%d" % [RouteData.DOCK_NAMES[dest], rp, bonus, rp + bonus]
+	else:
+		_card_label.text = "Towed back to %s\nRP kept  +%d\nArrival bonus lost" % [RouteData.DOCK_NAMES[from], rp]
+	get_node("/root/SaveService").save_game()
+	_card.show()
+	_update_hud()
+	await get_tree().create_timer(end_card_time).timeout
+	Scenes.go(get_tree(), Scenes.DOCK)
+
+
+func _update_hud() -> void:
+	_hull_bar.value = hull
+	_shield_bar.value = gs.shield
+	_rp_label.text = str(rp)
+	_prog.value = elapsed
+
+
+func _sfx(id: StringName) -> void:
+	if not is_inside_tree():
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = Art.sfx(id)
+	p.volume_db = linear_to_db(maxf(gs.settings.get("sfx_volume", 1.0), 0.0001))
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	p.play()

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RouteData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://flight/route_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"safe"
+title = "Safe route"
+hazards = PackedStringArray("Asteroids")
+duration = 90.0
+rp_min = 8
+rp_max = 16
+asteroid_interval = 1.4
