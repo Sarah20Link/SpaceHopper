@@ -408,7 +408,9 @@ func _update_holes(delta: float) -> void:
 			continue
 		_ship.position = clamp_ship(_ship.position + hole_pull(_ship.position, h.position, h.radius, hole_pull_speed) * delta, SHIP_HIT, screen)
 		if _ship.position.distance_to(h.position) < h.core + SHIP_HIT.y * 0.5:
-			take_damage(hole_damage)
+			if invuln <= 0.0:
+				take_damage(hole_damage)
+				invuln = invuln_time  # one hit per touch, not one per frame
 
 
 func _move_ship(delta: float) -> void:

@@ -204,7 +204,7 @@ func _build_entities() -> void:
 	var pickups := {"o": StringName("ore_" + data.material), "d": &"data_core", "M": data.module_art}
 	for marker: String in pickups:
 		for c: Vector2i in m.get(marker, []):
-			var id := StringName("%s_%d_%d" % [marker, c.x, c.y])
+			var id := StringName("%s_%s_%d_%d" % [data.id, marker, c.x, c.y])
 			if GameState.get_flag(Pickup.flag_for(id)):
 				continue
 			var p := Pickup.new()
@@ -219,7 +219,7 @@ func _build_entities() -> void:
 		_make_beacon(c)
 	for glyph: String in data.gates:
 		for c: Vector2i in m.get(glyph, []):
-			var fl := StringName("gate_%s_%d_%d" % [glyph, c.x, c.y])
+			var fl := StringName("gate_%s_%s_%d_%d" % [data.id, glyph, c.x, c.y])
 			if GameState.get_flag(fl):
 				continue
 			var look: Array = GATE_LOOK[glyph]

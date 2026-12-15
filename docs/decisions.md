@@ -28,3 +28,6 @@ Format: date — decision — why. (P) = proposed, awaiting approval.
 - 2026-12-14 — Tuning rule refined: economy values in `data/balance.tres`; per-entity combat tuning as `@export` on its script (inspector-editable, no refactor).
 - 2026-12-14 — **Before first public release:** pickup ids must become stable names in the map (not cell coordinates), or the map frozen, so saves don't re-collect after map edits.
 - 2026-12-14 — Style taste test: A+C pack in assets/style_ac (same ids/paths as generated, so no manifest entries), only used by the 'Android AC' build. Delete the pack if B+ stays.
+
+## 2026-12-15 — Pickup and gate flags are per planet
+Flags are `pickup_<planet>_<marker>_<x>_<y>` and `gate_<planet>_<glyph>_<x>_<y>` (Kryo and Verdance shared cells). Old pre-M4 saves re-spawn pickups once and the heat curtain re-opens on touch: accepted before release. Stable pickup names are still needed before the first public release.

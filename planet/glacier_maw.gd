@@ -115,6 +115,9 @@ func _rain() -> void:
 
 func _die() -> void:
 	_sprite.visible = true
+	for c in get_children():
+		if c is IceSpike:
+			c.queue_free()
 	super()
 
 

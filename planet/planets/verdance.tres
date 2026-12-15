@@ -19,7 +19,7 @@ clear_color = Color(0.05, 0.12, 0.08, 1)
 material = &"bio"
 ability_id = &"spore_filter"
 module_art = &"module_spore_filter"
-ability_text = "Spore Filter acquired: spores no longer hurt you"
+ability_text = "Spore Filter acquired: spore clouds no longer hurt you"
 gates = {
 "I": &"ion_key",
 "Y": &"spore_filter"

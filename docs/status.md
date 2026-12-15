@@ -1,7 +1,7 @@
 # Status
 
-**Phase:** M2 vertical slice complete (v0.2.0-m2): feedback round 1 done (animated title/intro, double jump, icon, dark-matter clarity). Style taste test B+ vs A+C pending user decision; then playtest (docs/playtest.md).
-**Last update:** 2026-12-14
+**Phase:** M4 content complete (v0.4.0-m4): 3 planets + 3 bosses, 4 flights, galaxy map, 2 hulls, 11 parts, ending. Not yet human-played; playtest (docs/playtest.md) next, then balance.
+**Last update:** 2026-12-15
 
 ## Done
 - M0 plan approved. Art: B+ (v3 palette, pilot on foot) in `concepts/bplus/`.
@@ -14,7 +14,9 @@
 ## Known issues / open items
 - Not yet played by a human on a real phone: multi-touch, thermal gate, Rust Warden, towed-back path. The user has no Android phone; the playtest covers this.
 - Balance numbers are first guesses; tune after the playtest.
-- Tileset has no ceiling tiles; only 1 hull (scope: 2). Both are M4.
+- Tilesets have no ceiling tiles; Kryo/Verdance reuse Mars tile shapes (recoloured).
+- Glacier Maw, Bloom Tyrant, frost drone, black hole, Hauler and Spore Lance numbers are untuned.
+- Minor: duplicated `_add_shape` in new enemies; `iron_per_ore` also used for ice/bio.
 - Engines and weapons have no visual parts on the ship (only paint shows); see docs/ideas.md.
 - Pickup ids come from map cell coordinates; must become stable names before the first public release (docs/decisions.md).
 - Flight runtime dimming of the nebula and the light paint tint are ponytail shortcuts in flight.gd.
