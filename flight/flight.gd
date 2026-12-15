@@ -27,6 +27,11 @@ const L_EBULLET := 8
 @export var double_tap_time := 0.3
 @export var double_tap_distance := 24.0
 @export var spread_angle := 0.2
+@export var hole_pull_radius := 90.0
+@export var hole_pull_speed := 80.0  ## px/s at the core; falls to 0 at the ring (ship speed is 140)
+@export var hole_core_radius := 10.0
+@export var hole_damage := 20.0
+@export var hole_speed := 14.0
 @export var end_card_time := 2.5
 
 ## Per asteroid size (small, medium, large): sprite id, hit box, hp, collision damage.
@@ -78,6 +83,8 @@ var _pause_menu: Control
 var _card: PanelContainer
 var _card_label: Label
 var _zones: Array[DarkZone] = []
+var _holes: Array[BlackHole] = []
+var hole_cd := 5.0
 
 
 ## Area2D with a velocity and a kind; reports overlaps upward via `hit`.
@@ -145,6 +152,40 @@ class DarkZone extends Node2D:
 					d = maxf(d, 1.0 - p.distance_to(Vector2(c.x, c.y)) / c.z)
 				if d * 1.6 > (BAYER[(iy % 4) * 4 + ix % 4] + 0.5) / 16.0:
 					draw_rect(Rect2(ix * 2, iy * 2, 2, 2), DARK_A if d > 0.45 and (ix + iy) % 3 else DARK_B)
+
+
+## Slow-drifting gravity well: dark core, dotted pull ring.
+class BlackHole extends Node2D:
+	var radius := 90.0
+	var core := 10.0
+	var vel := Vector2(-14, 0)
+	var _t := 0.0
+	var _y0 := 0.0
+
+	func _ready() -> void:
+		_y0 = position.y
+
+	func _process(delta: float) -> void:
+		_t += delta
+		position.x += vel.x * delta
+		position.y = _y0 + sin(_t * 0.5) * 12.0
+		queue_redraw()
+
+	func _draw() -> void:
+		for i in 4:  # rings contract toward the core
+			var r := radius * (1.0 - fposmod(_t * 0.4 + i * 0.25, 1.0))
+			draw_arc(Vector2.ZERO, r, 0, TAU, 40, Color(Color("8a3fb8"), 0.15 + 0.5 * (1.0 - r / radius)), 1.0)
+		draw_arc(Vector2.ZERO, radius, 0, TAU, 48, Color(Color("8a3fb8"), 0.35), 1.0)
+		draw_circle(Vector2.ZERO, core + 4.0, DARK_A)
+		draw_circle(Vector2.ZERO, core, Color.BLACK)
+
+
+## Pull velocity on a ship at `ship` from a hole at `hole`: toward the core, 0 outside the ring.
+static func hole_pull(ship: Vector2, hole: Vector2, radius: float, speed: float) -> Vector2:
+	var d := ship.distance_to(hole)
+	if d >= radius or d < 0.001:
+		return Vector2.ZERO
+	return (hole - ship) / d * speed * (1.0 - d / radius)
 
 
 ## Total RP added to the wallet: collected RP, plus the bonus only on arrival.
@@ -334,6 +375,7 @@ func _physics_process(delta: float) -> void:
 	dash_cd = maxf(dash_cd - delta, 0.0)
 	_update_dark(delta)
 	_move_ship(delta)
+	_update_holes(delta)
 	_auto_fire(delta)
 	_spawn(delta)
 	for n in get_children():
@@ -356,6 +398,17 @@ func _update_dark(delta: float) -> void:
 		gs.shield = maxf(gs.shield - route.dark_drain * delta, 0.0)
 	var tint := DARK_TINT if _in_dark else Color.WHITE  # tells the player the cloud is acting on them
 	_ship.modulate = Color(tint, _ship.modulate.a)
+
+
+func _update_holes(delta: float) -> void:
+	for h in _holes.duplicate():
+		if h.position.x + h.radius < -MARGIN:
+			_holes.erase(h)
+			h.queue_free()
+			continue
+		_ship.position = clamp_ship(_ship.position + hole_pull(_ship.position, h.position, h.radius, hole_pull_speed) * delta, SHIP_HIT, screen)
+		if _ship.position.distance_to(h.position) < h.core + SHIP_HIT.y * 0.5:
+			take_damage(hole_damage)
 
 
 func _move_ship(delta: float) -> void:
@@ -409,6 +462,17 @@ func _spawn(delta: float) -> void:
 			w.hp = weaver_hp
 			w.dmg = enemy_bullet_damage
 			w.base_y = y
+	if route.black_hole:
+		hole_cd -= delta
+		if hole_cd <= 0.0:
+			hole_cd = route.black_interval
+			var h := BlackHole.new()
+			h.radius = hole_pull_radius
+			h.core = hole_core_radius
+			h.vel = Vector2(-hole_speed, 0)
+			h.position = Vector2(screen.x + hole_pull_radius, randf_range(hole_pull_radius * 0.5, screen.y - hole_pull_radius * 0.5))
+			add_child(h)
+			_holes.append(h)
 	if route.dark_matter:
 		dark_cd -= delta
 		if dark_cd <= 0.0:

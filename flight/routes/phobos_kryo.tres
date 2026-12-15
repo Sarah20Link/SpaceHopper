@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RouteData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://flight/route_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"phobos_kryo"
+title = "Debris field"
+hazards = PackedStringArray("Debris field", "Weavers")
+duration = 100.0
+rp_min = 25
+rp_max = 40
+asteroid_interval = 0.5
+asteroid_weights = PackedFloat32Array(0.3, 0.4, 0.3)
+weaver_interval = 3.0

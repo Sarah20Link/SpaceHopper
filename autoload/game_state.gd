@@ -216,7 +216,7 @@ func to_dict() -> Dictionary:
 
 
 const PLANETS: Array[StringName] = [&"mars", &"kryo", &"verdance"]
-const DOCKS: Array[StringName] = [&"mars_dock", &"phobos_dock"]
+const DOCKS: Array[StringName] = [&"mars_dock", &"phobos_dock", &"ice_dock", &"verdant_dock"]
 const FIELD_TYPES := {"rp": TYPE_FLOAT, "materials": TYPE_DICTIONARY, "shield": TYPE_FLOAT, "owned_parts": TYPE_ARRAY,
 	"loadout": TYPE_DICTIONARY, "abilities": TYPE_ARRAY, "flags": TYPE_DICTIONARY, "location": TYPE_STRING,
 	"settings": TYPE_DICTIONARY, "claimed": TYPE_ARRAY}

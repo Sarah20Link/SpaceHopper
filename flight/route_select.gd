@@ -1,8 +1,7 @@
 extends Control
 ## Galaxy map: tap a charted destination, then pick Safe or Risky and Launch.
 
-const ROUTES: Array[StringName] = [&"safe", &"risky"]
-const HINTS := {"Dark matter": " - slows you, drains shield", "Weavers": " - shoot back"}
+const HINTS := {"Dark matter": " - slows you, drains shield", "Weavers": " - shoot back", "Black hole": " - pulls you in"}
 const MARKER := Vector2(44, 44)  ## tap target
 const COL_OK := Color("29bddb")
 const COL_SEL := Color("f2c14e")
@@ -29,22 +28,22 @@ func _ready() -> void:
 	_map.draw.connect(_draw_map)
 	_map.resized.connect(_map.queue_redraw)
 	col.add_child(_map)
-	for id: StringName in RouteData.DESTS:
-		var b := Button.new()
-		b.flat = true
-		b.focus_mode = Control.FOCUS_NONE if id == _from else Control.FOCUS_ALL
-		b.custom_minimum_size = MARKER
-		var p: Vector2 = RouteData.DESTS[id]["pos"]
-		b.anchor_left = p.x
-		b.anchor_right = p.x
-		b.anchor_top = p.y
-		b.anchor_bottom = p.y
-		b.offset_left = -MARKER.x / 2.0
-		b.offset_right = MARKER.x / 2.0
-		b.offset_top = -MARKER.y / 2.0
-		b.offset_bottom = MARKER.y / 2.0
-		b.pressed.connect(_pick.bind(id))
-		_map.add_child(b)
+	_map.gui_input.connect(_map_input)
+	for id: StringName in RouteData.DESTS:  # TextureRect nodes: draw_texture rendered these icons solid white
+		var t := TextureRect.new()
+		t.texture = Art.texture(RouteData.DESTS[id]["icon"])
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.modulate = Color.WHITE if GameState.is_charted(id) else Color(0.25, 0.25, 0.3)
+		t.anchor_left = RouteData.DESTS[id]["pos"].x
+		t.anchor_right = t.anchor_left
+		t.anchor_top = RouteData.DESTS[id]["pos"].y
+		t.anchor_bottom = t.anchor_top
+		var h := t.texture.get_size() / 2.0
+		t.offset_left = -h.x
+		t.offset_right = h.x
+		t.offset_top = -h.y
+		t.offset_bottom = h.y
+		_map.add_child(t)
 	var back := UiUtil.button("Back", func() -> void: Scenes.go(get_tree(), Scenes.DOCK))
 	back.custom_minimum_size = Vector2(64, 32)
 	back.position = Vector2.ZERO
@@ -79,10 +78,25 @@ func _pick(id: StringName) -> void:
 		_hint.hide()
 		for c in _cards.get_children():
 			c.queue_free()
+		var ids := RouteData.routes_for(_from, id)
+		if ids.is_empty():
+			_say("No route from here - go via the chain")
+			return
 		_cards.show()
-		for rid in ROUTES:
+		for rid in ids:
 			_cards.add_child(_card(RouteData.load_route(rid)))
 	_map.queue_redraw()
+
+
+## Tap picks the nearest marker within MARKER reach (touch is emulated as mouse).
+func _map_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed):
+		return
+	for id: StringName in RouteData.DESTS:
+		var c: Vector2 = RouteData.DESTS[id]["pos"] * _map.size
+		if absf(event.position.x - c.x) <= MARKER.x / 2.0 and absf(event.position.y - c.y) <= MARKER.y / 2.0:
+			_pick(id)
+			return
 
 
 func _say(t: String) -> void:
@@ -95,21 +109,23 @@ func _say(t: String) -> void:
 func _draw_map() -> void:
 	var font := ThemeDB.fallback_font
 	var a: Vector2 = RouteData.DESTS[_from]["pos"] * _map.size
+	for id: StringName in RouteData.neighbors(_from):  # dotted lines only along legs from here
+		var c: Vector2 = RouteData.DESTS[id]["pos"] * _map.size
+		var n := int(a.distance_to(c) / 6.0)
+		for i in range(1, n):
+			_map.draw_circle(a.lerp(c, float(i) / n), 1.0, Color(COL_OK, 0.6))
 	for id: StringName in RouteData.DESTS:
 		var d: Dictionary = RouteData.DESTS[id]
 		var c: Vector2 = d["pos"] * _map.size
-		if GameState.is_charted(id) and id != _from:
-			var n := int(a.distance_to(c) / 6.0)
-			for i in range(1, n):
-				_map.draw_circle(a.lerp(c, float(i) / n), 1.0, Color(COL_OK, 0.6))
-		var col := COL_LOCK if not GameState.is_charted(id) else (COL_SEL if id == _dest else COL_OK)
-		_map.draw_circle(c, 9.0 if id == _dest else 7.0, col.darkened(0.5))
-		_map.draw_arc(c, 9.0 if id == _dest else 7.0, 0, TAU, 24, col, 2.0)
-		var text: String = d["name"] if GameState.is_charted(id) else "???"
-		_map.draw_string(font, c + Vector2(-50, 24), text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, col)
+		var charted := GameState.is_charted(id)
+		var col := COL_LOCK if not charted else (COL_SEL if id == _dest else COL_OK)
+		var tex := Art.texture(d["icon"])
+		if id == _dest or id == _from:
+			_map.draw_arc(c, tex.get_size().x / 2.0 + 3.0, 0, TAU, 24, col, 1.5)
+		var text: String = d["name"] if charted else "???"
+		_map.draw_string(font, c + Vector2(-50, tex.get_size().y / 2.0 + 12), text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, col)
 		if id == _from:
-			_map.draw_circle(c, 3.0, COL_SEL)
-			_map.draw_string(font, c + Vector2(-50, -14), "You are here", HORIZONTAL_ALIGNMENT_CENTER, 100, 10, COL_SEL)
+			_map.draw_string(font, c + Vector2(-50, -tex.get_size().y / 2.0 - 6), "You are here", HORIZONTAL_ALIGNMENT_CENTER, 100, 10, COL_SEL)
 
 
 func _card(r: RouteData) -> Control:
@@ -145,7 +161,7 @@ func _label(t: String) -> Label:
 
 ## Hazard icon in a 32x16 slot: sprite frame 0, or a dithered dark-matter swatch.
 func _hazard_icon(hazard: String) -> Control:
-	var ids := {"Asteroids": &"asteroid_s", "Asteroid belt": &"asteroid_s", "Weavers": &"weaver"}
+	var ids := {"Asteroids": &"asteroid_s", "Asteroid belt": &"asteroid_s", "Debris field": &"asteroid_m", "Weavers": &"weaver"}
 	var t := TextureRect.new()
 	t.custom_minimum_size = Vector2(32, 16)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -161,7 +177,10 @@ func _hazard_icon(hazard: String) -> Control:
 		for y in 16:
 			for x in 16:
 				var d := 1.0 - Vector2(x - 7.5, y - 7.5).length() / 8.0
-				if d * 1.6 > (Flight.BAYER[(y % 4) * 4 + x % 4] + 0.5) / 16.0:
+				if hazard == "Black hole":
+					if d > 0.0:
+						img.set_pixel(x, y, Color.BLACK if d > 0.6 else Flight.DARK_A)
+				elif d * 1.6 > (Flight.BAYER[(y % 4) * 4 + x % 4] + 0.5) / 16.0:
 					img.set_pixel(x, y, Flight.DARK_A if d > 0.45 and (x + y) % 3 else Flight.DARK_B)
 		t.texture = ImageTexture.create_from_image(img)
 	return t

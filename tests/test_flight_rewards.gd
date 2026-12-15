@@ -48,11 +48,28 @@ func test_settings_flags_validated() -> void:
 
 
 func test_galaxy_destinations() -> void:
-	runner.check(RouteData.DESTS.size() == 4, "four map destinations")
+	runner.check(RouteData.DESTS.size() == 4 and RouteData.DOCK_NAMES.size() == 4, "four map destinations")
 	var gs: Node = load("res://autoload/game_state.gd").new()
-	runner.check(not gs.is_charted(&"ice_dock") and not gs.is_charted(&"verdant_dock"), "ice and verdant locked")
-	runner.check(RouteData.dest_for(&"mars_dock", &"ice_dock") == &"phobos_dock", "locked dest -> other dock")
-	runner.check(RouteData.dest_for(&"phobos_dock", &"verdant_dock") == &"mars_dock", "locked dest from Phobos -> Mars")
-	for id: StringName in RouteData.DOCK_NAMES:
-		runner.check(gs.is_charted(id), "real dock %s is unlocked" % id)
+	runner.check(not gs.is_charted(&"ice_dock") and not gs.is_charted(&"verdant_dock"), "ice and verdant locked at start")
+	runner.check(RouteData.dest_for(&"mars_dock", &"ice_dock") == &"phobos_dock", "no leg mars-kryo -> other dock")
+	runner.check(RouteData.dest_for(&"phobos_dock", &"verdant_dock") == &"mars_dock", "no leg phobos-verdance -> Mars")
+	runner.check(RouteData.dest_for(&"phobos_dock", &"ice_dock") == &"ice_dock", "leg phobos-kryo kept")
 	gs.free()
+
+
+func test_legs_and_routes() -> void:
+	runner.check(RouteData.routes_for(&"mars_dock", &"phobos_dock") == [&"safe", &"risky"], "mars-phobos has two routes")
+	runner.check(RouteData.routes_for(&"ice_dock", &"phobos_dock") == [&"phobos_kryo"], "legs are reversible")
+	runner.check(RouteData.routes_for(&"mars_dock", &"ice_dock").is_empty(), "non-neighbours have no route")
+	runner.check(RouteData.neighbors(&"ice_dock") == [&"phobos_dock", &"verdant_dock"], "kryo neighbours")
+	for l: Array in RouteData.LEGS:
+		for rid: StringName in l[2]:
+			var r := RouteData.load_route(rid)
+			runner.check(r != null and r.id == rid and r.rp_max > r.rp_min, "route %s loads" % rid)
+	runner.check(RouteData.load_route(&"kryo_verdance").black_hole, "kryo_verdance has a black hole")
+
+
+func test_hole_pull() -> void:
+	runner.check(Flight.hole_pull(Vector2(200, 0), Vector2.ZERO, 90.0, 80.0) == Vector2.ZERO, "no pull outside ring")
+	var v := Flight.hole_pull(Vector2(45, 0), Vector2.ZERO, 90.0, 80.0)
+	runner.check(is_equal_approx(v.x, -40.0) and v.y == 0.0, "half way in: half pull toward core")

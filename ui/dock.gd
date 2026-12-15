@@ -2,6 +2,7 @@ extends Control
 ## Ship screen for GameState.location: repair, builder, explore, launch.
 
 const SETTINGS := preload("res://ui/settings.tscn")
+const SKIES := {&"mars_dock": &"mars_sky", &"ice_dock": &"kryo_sky", &"verdant_dock": &"verdance_sky"}
 const SLOT_NAMES: Array[String] = ["Hull", "Engine", "Weapon", "Shield", "Paint"]
 
 var _rp: Label
@@ -22,9 +23,8 @@ var _pay_msg: Array[Label] = []
 
 
 func _ready() -> void:
-	var at_mars := GameState.location == &"mars_dock"
 	UiUtil.apply_settings()
-	UiUtil.background(self, &"mars_sky" if at_mars else &"space_far")
+	UiUtil.background(self, SKIES.get(GameState.location, &"space_far"))
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 4)
 	UiUtil.safe_box(self).add_child(page)
@@ -33,7 +33,7 @@ func _ready() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 6)
 	page.add_child(body)
-	body.add_child(_left(at_mars))
+	body.add_child(_left())
 	body.add_child(_right())
 	GameState.changed.connect(_refresh)
 	_refresh()
@@ -83,11 +83,11 @@ func _header() -> Control:
 	return p
 
 
-func _left(at_mars: bool) -> Control:
+func _left() -> Control:
 	var c := VBoxContainer.new()
 	c.custom_minimum_size.x = 132
 	c.add_theme_constant_override("separation", 4)
-	var name_l := UiUtil.label("Mars Colony" if at_mars else "Phobos Relay", &"Heading")
+	var name_l := UiUtil.label(RouteData.DOCK_NAMES[RouteData.safe_dock(GameState.location)], &"Heading")
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	c.add_child(name_l)
 	var stage := Control.new()

@@ -5,7 +5,7 @@ Ids are StringName. Never edit state directly from scenes except via the functio
 Signal: `changed()` - emitted on any change.
 Fields (read-only for callers): rp:int, materials:Dictionary{&"iron":int}, shield:float (persists; hull is NOT stored,
 full each flight), owned_parts:Array[StringName], loadout:Dictionary (keys "hull","engine","weapon","shield","paint"),
-abilities:Array[StringName], flags:Dictionary, location:StringName (&"mars_dock"|&"phobos_dock"),
+abilities:Array[StringName], flags:Dictionary, location:StringName (&"mars_dock"|&"phobos_dock"|&"ice_dock"|&"verdant_dock"),
 settings:Dictionary (planet_scheme:int = InputRouter.PlanetScheme, sfx_volume:float, left_handed:bool = mirror planet touch layout, show_fps:bool = Platform FPS overlay; bools default false, non-bool loads as false), balance:Balance, in_progress:bool.
 Functions:
 - new_game() -> void            (starters owned+equipped, iron 0, shield full, in_progress=true)
@@ -24,6 +24,7 @@ Functions:
 - shield_repair_cost(points:float, use_rp:bool) -> Dictionary   {"iron":n} or {"rp":n}
 - repair_shield(points:float, use_rp:bool) -> bool   points clamped to missing shield; pays cost; false if short/full
 - to_dict() -> Dictionary / from_dict(d) -> bool   (false + state untouched on wrong field types; bad location/loadout fall back, numbers clamp >= 0)
+Flight routes: `RouteData.LEGS` chain Mars-Phobos-Kryo-Verdance; `RouteData.routes_for(a, b)` -> route ids for a leg (either direction), `neighbors(dock)`, `dest_for(from, to)` (falls back to first neighbour). Route .tres flags: weaver_interval, dark_matter, black_hole (+black_interval). Black hole: `Flight.hole_pull()`, tuned by hole_* exports in flight.gd. Dock names in `RouteData.DOCK_NAMES`; dock sky in `Dock.SKIES`.
 Flight code: set `GameState.shield` directly when it takes damage, then call SaveService.save_game() on arrival.
 
 ## SaveService (autoload)

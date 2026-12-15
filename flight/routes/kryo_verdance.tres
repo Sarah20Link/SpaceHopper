@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RouteData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://flight/route_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kryo_verdance"
+title = "Black hole drift"
+hazards = PackedStringArray("Asteroids", "Black hole")
+duration = 110.0
+rp_min = 30
+rp_max = 50
+asteroid_interval = 1.2
+black_hole = true
+black_interval = 12.0

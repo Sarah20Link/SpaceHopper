@@ -16,15 +16,44 @@ extends Resource
 @export var dark_interval := 16.0
 @export var dark_slow := 0.5        ## ship speed factor inside a patch
 @export var dark_drain := 3.0       ## shield per second inside a patch
+@export var black_hole := false
+@export var black_interval := 12.0
 
-const DOCK_NAMES := {&"mars_dock": "Mars Colony", &"phobos_dock": "Phobos Relay"}
-## Galaxy map: id -> name, pos (0..1 on the map). Locked ones show as "???" (GameState.is_charted).
+const DOCK_NAMES := {&"mars_dock": "Mars Colony", &"phobos_dock": "Phobos Relay", &"ice_dock": "Kryo Base", &"verdant_dock": "Verdance Camp"}
+## Galaxy map: id -> name, icon, pos (0..1 on the map). Locked ones show as "???" (GameState.is_charted).
+## Markers sit in the upper part of the map so the card panel below never covers them.
 const DESTS := {
-	&"mars_dock": {"name": "Mars Colony", "pos": Vector2(0.16, 0.62)},
-	&"phobos_dock": {"name": "Phobos Relay", "pos": Vector2(0.42, 0.3)},
-	&"ice_dock": {"name": "Ice moon", "pos": Vector2(0.66, 0.72)},
-	&"verdant_dock": {"name": "Verdant world", "pos": Vector2(0.86, 0.28)},
+	&"mars_dock": {"name": "Mars Colony", "icon": &"planet_mars", "pos": Vector2(0.14, 0.58)},
+	&"phobos_dock": {"name": "Phobos Relay", "icon": &"planet_phobos", "pos": Vector2(0.38, 0.26)},
+	&"ice_dock": {"name": "Kryo Base", "icon": &"planet_kryo", "pos": Vector2(0.62, 0.58)},
+	&"verdant_dock": {"name": "Verdance Camp", "icon": &"planet_verdance", "pos": Vector2(0.86, 0.26)},
 }
+## Chain of legs: [dock a, dock b, route ids]. Routes work in both directions.
+const LEGS := [
+	[&"mars_dock", &"phobos_dock", [&"safe", &"risky"]],
+	[&"phobos_dock", &"ice_dock", [&"phobos_kryo"]],
+	[&"ice_dock", &"verdant_dock", [&"kryo_verdance"]],
+]
+
+
+## Route ids for the leg between two docks (either order); empty if they are not neighbours.
+static func routes_for(a: Variant, b: Variant) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for l: Array in LEGS:
+		if (l[0] == a and l[1] == b) or (l[0] == b and l[1] == a):
+			out.assign(l[2])
+	return out
+
+
+## Docks one leg away, in chain order.
+static func neighbors(dock: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for l: Array in LEGS:
+		if l[0] == dock:
+			out.append(l[1])
+		elif l[1] == dock:
+			out.append(l[0])
+	return out
 
 
 ## Known dock key or Mars; never a KeyError on DOCK_NAMES.
@@ -32,14 +61,14 @@ static func safe_dock(dock: Variant) -> StringName:
 	return StringName(dock) if DOCK_NAMES.has(dock) else &"mars_dock"
 
 
-## Valid destination different from `from`, else the other dock.
+## Valid neighbouring destination of `from`, else its first neighbour.
 static func dest_for(from: Variant, to: Variant) -> StringName:
 	var f := safe_dock(from)
-	return StringName(to) if DOCK_NAMES.has(to) and StringName(to) != f else other_dock(f)
+	return StringName(to) if not routes_for(f, to).is_empty() else other_dock(f)
 
 
 static func other_dock(dock: StringName) -> StringName:
-	return &"phobos_dock" if dock == &"mars_dock" else &"mars_dock"
+	return neighbors(dock)[0]
 
 
 static func load_route(route_id: StringName) -> RouteData:
