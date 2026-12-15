@@ -8,6 +8,7 @@ var passed := 0
 
 
 func _init() -> void:
+	await process_frame  # autoloads (GameState...) must exist before scripts that use them compile
 	var dir := DirAccess.open("res://tests")
 	for f in dir.get_files():
 		if f.begins_with("test_") and f.ends_with(".gd"):

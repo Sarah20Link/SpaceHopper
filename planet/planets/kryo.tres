@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="PlanetData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://planet/planet_data.gd" id="1"]
+[ext_resource type="Resource" path="res://planet/glacier_maw.tres" id="2"]
+[ext_resource type="Script" path="res://planet/glacier_maw.gd" id="3"]
+[ext_resource type="Script" path="res://planet/ice_beetle.gd" id="4"]
+[ext_resource type="Script" path="res://planet/frost_drone.gd" id="5"]
+[ext_resource type="Script" path="res://planet/thin_ice.gd" id="6"]
+[ext_resource type="Script" path="res://planet/freezing_water.gd" id="7"]
+[ext_resource type="PackedScene" path="res://planet/freezing_water_body.tscn" id="8"]
+
+[resource]
+script = ExtResource("1")
+id = &"kryo"
+display_name = "Kryo"
+dock_id = &"ice_dock"
+map_path = "res://planet/maps/kryo.txt"
+tileset_id = &"tileset_kryo"
+backdrop = Array[StringName]([&"kryo_sky", &"kryo_far", &"kryo_near"])
+clear_color = Color(0.05, 0.1, 0.18, 1)
+material = &"ice"
+ability_id = &"ion_key"
+module_art = &"module_ion_key"
+ability_text = "Ion Key acquired: Ion doors now open for you"
+gates = {
+"I": &"ion_key"
+}
+boss = ExtResource("2")
+boss_script = ExtResource("3")
+boss_name = "Glacier Maw"
+enemies = {
+"D": ExtResource("5"),
+"E": ExtResource("4")
+}
+hazards = {
+"F": ExtResource("7"),
+"N": ExtResource("6"),
+"f": ExtResource("8")
+}
