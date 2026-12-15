@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="PlanetData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://planet/planet_data.gd" id="1"]
+[ext_resource type="Resource" path="res://planet/bloom_tyrant.tres" id="2"]
+[ext_resource type="Script" path="res://planet/bloom_tyrant.gd" id="3"]
+[ext_resource type="Script" path="res://planet/spitter.gd" id="4"]
+[ext_resource type="Script" path="res://planet/hopper.gd" id="5"]
+[ext_resource type="Script" path="res://planet/spore_cloud.gd" id="6"]
+
+[resource]
+script = ExtResource("1")
+id = &"verdance"
+display_name = "Verdance"
+dock_id = &"verdant_dock"
+map_path = "res://planet/maps/verdance.txt"
+tileset_id = &"tileset_verdance"
+backdrop = Array[StringName]([&"verdance_sky", &"verdance_far", &"verdance_near"])
+clear_color = Color(0.05, 0.12, 0.08, 1)
+material = &"bio"
+ability_id = &"spore_filter"
+module_art = &"module_spore_filter"
+ability_text = "Spore Filter acquired: spores no longer hurt you"
+gates = {
+"I": &"ion_key",
+"Y": &"spore_filter"
+}
+boss = ExtResource("2")
+boss_script = ExtResource("3")
+boss_name = "Bloom Tyrant"
+enemies = {
+"h": ExtResource("5"),
+"s": ExtResource("4")
+}
+hazards = {
+"V": ExtResource("6")
+}

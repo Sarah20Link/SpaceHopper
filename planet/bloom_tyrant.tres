@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://planet/boss_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bloom_tyrant"
+max_hp = 22
+rest_time = 1.3
+phases = Array[Dictionary]([{
+"attacks": [&"volley"],
+"hp_below": 1.0,
+"telegraph": 1.0
+}, {
+"attacks": [&"volley", &"sweep", &"volley"],
+"hp_below": 0.5,
+"telegraph": 0.8
+}])

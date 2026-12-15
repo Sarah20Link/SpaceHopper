@@ -5,7 +5,8 @@ extends Node2D
 
 const T := MapParser.TILE
 ## Gate look per glyph: sprite, hurts without the ability, tint. G = heat curtain, I = Ion door.
-const GATE_LOOK := {"G": [&"heat_curtain", true, Color.WHITE], "I": [&"ion_door", false, Color.WHITE]}
+const GATE_LOOK := {"G": [&"heat_curtain", true, Color.WHITE], "I": [&"ion_door", false, Color.WHITE],
+	"Y": [&"heat_curtain", true, Color(0.55, 1.0, 0.45)]}  # Y = dense spore wall
 const BG_Y := 0.08  ## vertical camera factor for backdrops, clamped so mesas stay in view
 
 @export var look_ahead := 40.0
