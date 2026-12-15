@@ -8,7 +8,7 @@ import random
 import struct
 import wave
 
-from common import GEN, LICENSE, MANIFEST, ROOT
+from common import GEN, LICENSE, MANIFEST, ROOT, _custom
 
 SR = 22050
 
@@ -66,6 +66,8 @@ def seq(*parts):
 
 
 def write(name, x, peak=0.5):
+    if _custom(f"sfx/{name}.wav"):
+        return
     m = max(1e-9, max(abs(v) for v in x))
     x = [v / m * peak for v in x]
     path = os.path.join(GEN, "sfx", name + ".wav")
@@ -95,3 +97,14 @@ def build():
     write("ui_tap", env(tone(0.035, 1250), 0.002, 2.0), 0.3)
     write("arrive", seq(*[env(tone(d, f), 0.005, 1.6) for f, d in
                           ((523.25, 0.12), (659.25, 0.12), (783.99, 0.12), (1046.5, 0.35))]), 0.42)
+
+
+def build_m4():
+    write("ice_crack", seq(env(noise(0.04, 0.9, 0.6, 11), 0.001, 2.5), env(noise(0.03, 0.8, 0.5, 12), 0.001, 2.5),
+                           env(mix(noise(0.18, 0.7, 0.2, 13), gain(tone(0.18, 1800, 600, "tri"), 0.4)), 0.001, 2.2)), 0.5)
+    write("freeze", env(mix(tone(0.5, 700, 2100, "sine", vib=0.03), gain(noise(0.5, 0.5, 0.9, 14), 0.35)), 0.04, 1.4), 0.4)
+    write("spore_puff", env(mix(noise(0.3, 0.12, 0.04, 15), gain(tone(0.3, 220, 130, "sine"), 0.5)), 0.02, 1.8), 0.45)
+    write("boss_roar_maw", env(mix(tone(1.2, 72, 48, "saw", vib=0.04), gain(noise(1.2, 0.05, 0.02, 16), 0.7),
+                                   gain(noise(1.2, 0.6, 0.3, 17), 0.12)), 0.08, 1.2), 0.55)
+    write("boss_roar_tyrant", env(mix(tone(1.0, 150, 95, "saw", vib=0.09), gain(tone(1.0, 225, 140, "tri", vib=0.07), 0.4),
+                                      gain(noise(1.0, 0.1, 0.05, 18), 0.5)), 0.05, 1.4), 0.55)

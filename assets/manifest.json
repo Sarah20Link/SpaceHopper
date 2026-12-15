@@ -1150,6 +1150,918 @@
    "sample_rate": 22050,
    "source": "tools/art/sfx.py",
    "license": "original, project-owned"
+  },
+  {
+   "id": "tileset_kryo",
+   "file": "assets/generated/tiles/tileset_kryo.png",
+   "size": [
+    96,
+    48
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": null,
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "tile_size": [
+    16,
+    16
+   ],
+   "atlas_json": "assets/generated/tiles/tileset_kryo.json",
+   "note": "same layout and coords as tileset_mars"
+  },
+  {
+   "id": "tileset_verdance",
+   "file": "assets/generated/tiles/tileset_verdance.png",
+   "size": [
+    96,
+    48
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": null,
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "tile_size": [
+    16,
+    16
+   ],
+   "atlas_json": "assets/generated/tiles/tileset_verdance.json",
+   "note": "same layout and coords as tileset_mars"
+  },
+  {
+   "id": "kryo_sky",
+   "file": "assets/generated/backgrounds/kryo_sky.png",
+   "size": [
+    480,
+    270
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    0
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "parallax": 0.0,
+   "note": "static sky, layer 1"
+  },
+  {
+   "id": "kryo_far",
+   "file": "assets/generated/backgrounds/kryo_far.png",
+   "size": [
+    480,
+    110
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    109
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "parallax": 0.2,
+   "tiles": "horizontal",
+   "note": "bottom-aligned, transparent above the skyline"
+  },
+  {
+   "id": "kryo_near",
+   "file": "assets/generated/backgrounds/kryo_near.png",
+   "size": [
+    480,
+    90
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    89
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "parallax": 0.45,
+   "tiles": "horizontal",
+   "note": "bottom-aligned, transparent above the ridge"
+  },
+  {
+   "id": "verdance_sky",
+   "file": "assets/generated/backgrounds/verdance_sky.png",
+   "size": [
+    480,
+    270
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    0
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "parallax": 0.0,
+   "note": "static sky, layer 1"
+  },
+  {
+   "id": "verdance_far",
+   "file": "assets/generated/backgrounds/verdance_far.png",
+   "size": [
+    480,
+    110
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    109
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "parallax": 0.2,
+   "tiles": "horizontal",
+   "note": "bottom-aligned, transparent above the skyline"
+  },
+  {
+   "id": "verdance_near",
+   "file": "assets/generated/backgrounds/verdance_near.png",
+   "size": [
+    480,
+    90
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    0,
+    89
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "parallax": 0.45,
+   "tiles": "horizontal",
+   "note": "bottom-aligned, transparent above the ridge"
+  },
+  {
+   "id": "thin_ice",
+   "file": "assets/generated/hazards/thin_ice.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 4,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "intact",
+    "crack_1",
+    "crack_2",
+    "break"
+   ],
+   "note": "16x16 grid cell; slab is the top 7 px"
+  },
+  {
+   "id": "freezing_water_surface",
+   "file": "assets/generated/hazards/freezing_water_surface.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 4,
+   "fps": 4,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "tiles": "horizontal",
+   "note": "top row of a pool; animate in sync with freezing_water_body"
+  },
+  {
+   "id": "freezing_water_body",
+   "file": "assets/generated/hazards/freezing_water_body.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 4,
+   "fps": 4,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "tiles": "horizontal+vertical"
+  },
+  {
+   "id": "spore_cloud",
+   "file": "assets/generated/hazards/spore_cloud.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 6,
+   "fps": 8,
+   "pivot": [
+    16,
+    16
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "note": "loops"
+  },
+  {
+   "id": "ion_door",
+   "file": "assets/generated/hazards/ion_door.png",
+   "size": [
+    16,
+    48
+   ],
+   "frames": 4,
+   "fps": 10,
+   "pivot": [
+    8,
+    47
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "closed",
+    "unlock",
+    "opening",
+    "open"
+   ],
+   "note": "play once to open; solid until 'opening'"
+  },
+  {
+   "id": "planet_mars",
+   "file": "assets/generated/ui/galaxy/planet_mars.png",
+   "size": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    12,
+    12
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "use": "galaxy map marker"
+  },
+  {
+   "id": "planet_phobos",
+   "file": "assets/generated/ui/galaxy/planet_phobos.png",
+   "size": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    12,
+    12
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "use": "galaxy map marker"
+  },
+  {
+   "id": "planet_kryo",
+   "file": "assets/generated/ui/galaxy/planet_kryo.png",
+   "size": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    12,
+    12
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "use": "galaxy map marker"
+  },
+  {
+   "id": "planet_verdance",
+   "file": "assets/generated/ui/galaxy/planet_verdance.png",
+   "size": [
+    24,
+    24
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    12,
+    12
+   ],
+   "source": "tools/art/m4_world.py",
+   "license": "original, project-owned",
+   "use": "galaxy map marker"
+  },
+  {
+   "id": "ship_hauler",
+   "file": "assets/generated/ship/ship_hauler.png",
+   "size": [
+    48,
+    32
+   ],
+   "frames": 4,
+   "fps": 10,
+   "pivot": [
+    24,
+    16
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "right",
+   "note": "hull 2; same frame size, pivot and light hull as ship_player (paint tint)"
+  },
+  {
+   "id": "ship_hauler_parked",
+   "file": "assets/generated/ship/ship_hauler_parked.png",
+   "size": [
+    48,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    24,
+    29
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "right",
+   "note": "pivot = bottom of the landing skids; stands on landing_pad"
+  },
+  {
+   "id": "ice_beetle_walk",
+   "file": "assets/generated/enemies/ice_beetle_walk.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 8,
+   "pivot": [
+    16,
+    31
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "note": "slides on its plate",
+   "faces": "left"
+  },
+  {
+   "id": "ice_beetle_hurt",
+   "file": "assets/generated/enemies/ice_beetle_hurt.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "frost_drone",
+   "file": "assets/generated/enemies/frost_drone.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 8,
+   "pivot": [
+    16,
+    16
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "frost_drone_hurt",
+   "file": "assets/generated/enemies/frost_drone_hurt.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    16
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "spitter_idle",
+   "file": "assets/generated/enemies/spitter_idle.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 6,
+   "pivot": [
+    16,
+    31
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "muzzle": [
+    1,
+    11
+   ],
+   "faces": "left"
+  },
+  {
+   "id": "spitter_spit",
+   "file": "assets/generated/enemies/spitter_spit.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 2,
+   "fps": 6,
+   "pivot": [
+    16,
+    31
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "inhale",
+    "spit"
+   ],
+   "muzzle": [
+    1,
+    11
+   ],
+   "faces": "left"
+  },
+  {
+   "id": "spitter_hurt",
+   "file": "assets/generated/enemies/spitter_hurt.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "hopper_hop",
+   "file": "assets/generated/enemies/hopper_hop.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "fps": 8,
+   "pivot": [
+    16,
+    31
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "crouch",
+    "launch",
+    "air",
+    "land"
+   ],
+   "faces": "left"
+  },
+  {
+   "id": "hopper_hurt",
+   "file": "assets/generated/enemies/hopper_hurt.png",
+   "size": [
+    32,
+    32
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    16,
+    31
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "glacier_maw_idle",
+   "file": "assets/generated/boss/glacier_maw_idle.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 4,
+   "fps": 6,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "glacier_maw_telegraph",
+   "file": "assets/generated/boss/glacier_maw_telegraph.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 2,
+   "fps": 6,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "glacier_maw_attack",
+   "file": "assets/generated/boss/glacier_maw_attack.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 4,
+   "fps": 12,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "glacier_maw_hurt",
+   "file": "assets/generated/boss/glacier_maw_hurt.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "glacier_maw_burrow",
+   "file": "assets/generated/boss/glacier_maw_burrow.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 4,
+   "fps": 10,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "note": "play forward to sink, backward to emerge",
+   "faces": "left"
+  },
+  {
+   "id": "ice_spike",
+   "file": "assets/generated/boss/ice_spike.png",
+   "size": [
+    8,
+    16
+   ],
+   "frames": 2,
+   "fps": 6,
+   "pivot": [
+    4,
+    8
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "note": "falls point down"
+  },
+  {
+   "id": "bloom_tyrant_idle",
+   "file": "assets/generated/boss/bloom_tyrant_idle.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 4,
+   "fps": 6,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "bloom_tyrant_telegraph",
+   "file": "assets/generated/boss/bloom_tyrant_telegraph.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 2,
+   "fps": 6,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "bloom_tyrant_volley",
+   "file": "assets/generated/boss/bloom_tyrant_volley.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 4,
+   "fps": 10,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "muzzle": [
+    21,
+    18
+   ],
+   "faces": "left"
+  },
+  {
+   "id": "bloom_tyrant_sweep",
+   "file": "assets/generated/boss/bloom_tyrant_sweep.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 4,
+   "fps": 10,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "bloom_tyrant_hurt",
+   "file": "assets/generated/boss/bloom_tyrant_hurt.png",
+   "size": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    32,
+    63
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "faces": "left"
+  },
+  {
+   "id": "spore",
+   "file": "assets/generated/boss/spore.png",
+   "size": [
+    8,
+    8
+   ],
+   "frames": 2,
+   "fps": 6,
+   "pivot": [
+    4,
+    4
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "note": "Bloom Tyrant and spitter shot"
+  },
+  {
+   "id": "vine_sweep",
+   "file": "assets/generated/boss/vine_sweep.png",
+   "size": [
+    96,
+    16
+   ],
+   "frames": 4,
+   "fps": 12,
+   "pivot": [
+    95,
+    9
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned",
+   "frame_names": [
+    "grow_1",
+    "grow_2",
+    "full",
+    "full_wave"
+   ],
+   "note": "root at the right end, extends left along the floor"
+  },
+  {
+   "id": "ore_ice",
+   "file": "assets/generated/pickups/ore_ice.png",
+   "size": [
+    12,
+    12
+   ],
+   "frames": 2,
+   "fps": 2,
+   "pivot": [
+    6,
+    6
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "ore_bio",
+   "file": "assets/generated/pickups/ore_bio.png",
+   "size": [
+    12,
+    12
+   ],
+   "frames": 2,
+   "fps": 2,
+   "pivot": [
+    6,
+    6
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "module_ion_key",
+   "file": "assets/generated/pickups/module_ion_key.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 2,
+   "fps": 3,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "module_spore_filter",
+   "file": "assets/generated/pickups/module_spore_filter.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 2,
+   "fps": 3,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_ice",
+   "file": "assets/generated/ui/icon_ice.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "icon_bio",
+   "file": "assets/generated/ui/icon_bio.png",
+   "size": [
+    16,
+    16
+   ],
+   "frames": 1,
+   "fps": 0,
+   "pivot": [
+    8,
+    8
+   ],
+   "source": "tools/art/m4_sprites.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_ice_crack",
+   "file": "assets/generated/sfx/ice_crack.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.25,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_freeze",
+   "file": "assets/generated/sfx/freeze.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.5,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_spore_puff",
+   "file": "assets/generated/sfx/spore_puff.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 0.3,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_boss_roar_maw",
+   "file": "assets/generated/sfx/boss_roar_maw.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 1.2,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
+  },
+  {
+   "id": "sfx_boss_roar_tyrant",
+   "file": "assets/generated/sfx/boss_roar_tyrant.wav",
+   "size": null,
+   "frames": null,
+   "fps": null,
+   "pivot": null,
+   "duration_s": 1.0,
+   "sample_rate": 22050,
+   "source": "tools/art/sfx.py",
+   "license": "original, project-owned"
   }
  ]
 }

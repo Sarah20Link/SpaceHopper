@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate all M2 art + SFX, check the palette, write assets/manifest.json and a preview sheet.
+"""Regenerate all M2 + M4 art + SFX, check the palette, write assets/manifest.json and a preview sheet.
 
 Usage: python3 tools/art/build_all.py
 """
@@ -12,6 +12,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import FONT_BOLD, GEN, MANIFEST, ROOT, SKIPPED, Image, ImageDraw, ImageFont, check_palette  # noqa: E402
 import icon  # noqa: E402
+import m4_sprites  # noqa: E402
+import m4_world  # noqa: E402
 import sfx  # noqa: E402
 import sprites  # noqa: E402
 import ui  # noqa: E402
@@ -63,8 +65,9 @@ def preview():
 
 
 def main():
-    for mod in (sprites, world, ui, icon, sfx):
+    for mod in (sprites, world, ui, icon, sfx, m4_world, m4_sprites):
         mod.build()
+    sfx.build_m4()
     pngs = sorted(glob.glob(os.path.join(GEN, "**", "*.png"), recursive=True))
     for p in pngs:
         check_palette(p)                     # exits with an error on any off-palette pixel
