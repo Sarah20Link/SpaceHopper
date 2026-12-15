@@ -1,13 +1,15 @@
 class_name Hazard
 extends Area2D
-## Heat vent / heat curtain. Hurts the pilot until thermal_plating is owned. A solid curtain blocks
-## the way and opens (once, with a sound) when a plated pilot reaches it.
+## Heat vent / gate. Hurts the pilot (if `hurts`) until `ability` is owned. A solid gate blocks
+## the way and opens (once, with a sound) when a pilot with the ability reaches it.
 
 signal opened
 
 var sprite_id: StringName = &"heat_vent"
 var box := Vector2(10, 26)   ## hurt box, bottom-centre anchored
 var solid := false
+var ability: StringName = &"thermal_plating"
+var hurts := true     ## false: a plain door (Ion door), harmless without the ability
 var _body: StaticBody2D
 var _sprite: AnimatedSprite2D
 
@@ -35,9 +37,9 @@ func _ready() -> void:
 		add_child(_body)
 
 
-## True once thermal_plating is owned.
-static func harmless() -> bool:
-	return GameState.has_ability(&"thermal_plating")
+## True once the gate's ability is owned.
+func harmless() -> bool:
+	return GameState.has_ability(ability)
 
 
 func open(silent := false) -> void:
@@ -61,6 +63,7 @@ func _physics_process(_delta: float) -> void:
 	for b: Node2D in get_overlapping_bodies():
 		if b is Pilot:
 			if not safe:
-				(b as Pilot).hurt(global_position.x)
+				if hurts:
+					(b as Pilot).hurt(global_position.x)
 			elif solid and _body != null:
 				open()

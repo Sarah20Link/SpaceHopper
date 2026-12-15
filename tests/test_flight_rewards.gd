@@ -49,8 +49,10 @@ func test_settings_flags_validated() -> void:
 
 func test_galaxy_destinations() -> void:
 	runner.check(RouteData.DESTS.size() == 4, "four map destinations")
-	runner.check(not RouteData.DESTS[&"ice_dock"]["unlocked"] and not RouteData.DESTS[&"verdant_dock"]["unlocked"], "ice and verdant locked")
+	var gs: Node = load("res://autoload/game_state.gd").new()
+	runner.check(not gs.is_charted(&"ice_dock") and not gs.is_charted(&"verdant_dock"), "ice and verdant locked")
 	runner.check(RouteData.dest_for(&"mars_dock", &"ice_dock") == &"phobos_dock", "locked dest -> other dock")
 	runner.check(RouteData.dest_for(&"phobos_dock", &"verdant_dock") == &"mars_dock", "locked dest from Phobos -> Mars")
 	for id: StringName in RouteData.DOCK_NAMES:
-		runner.check(RouteData.DESTS[id]["unlocked"], "real dock %s is unlocked" % id)
+		runner.check(gs.is_charted(id), "real dock %s is unlocked" % id)
+	gs.free()

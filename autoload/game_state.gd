@@ -13,6 +13,7 @@ var owned_parts: Array[StringName] = []
 var loadout: Dictionary = {}  # slot name ("hull", "engine", ...) -> part id
 var abilities: Array[StringName] = []
 var flags: Dictionary = {}  # story/area flags, collected pickup ids
+var claimed: Array[StringName] = []  # planet ids whose boss is beaten
 var location: StringName = &"mars_dock"  # "mars_dock" | "phobos_dock"
 var settings: Dictionary = {}  # planet_scheme: int, sfx_volume: float, left_handed: bool, show_fps: bool
 ## True once new_game() or a successful load; Platform only saves then.
@@ -46,6 +47,7 @@ func new_game() -> void:
 		loadout[_slot_key(_parts[id].slot)] = id
 	abilities = []
 	flags = {}
+	claimed = []
 	location = &"mars_dock"
 	settings = {"planet_scheme": 0, "sfx_volume": 1.0, "left_handed": false, "show_fps": false}
 	in_progress = true
@@ -113,6 +115,29 @@ func set_flag(id: StringName, value: Variant = true) -> void:
 
 func get_flag(id: StringName) -> Variant:
 	return flags.get(id, false)
+
+
+func is_claimed(planet: StringName) -> bool:
+	return planet in claimed
+
+
+## Marks a planet as claimed (boss beaten). Unknown ids are ignored.
+func claim_planet(planet: StringName) -> void:
+	if planet in PLANETS and planet not in claimed:
+		claimed.append(planet)
+		changed.emit()
+
+
+## Galaxy-map rule: Mars and Phobos always; Kryo after Mars is claimed; Verdance after Kryo.
+func is_charted(dest: StringName) -> bool:
+	match dest:
+		&"mars_dock", &"phobos_dock":
+			return true
+		&"ice_dock":
+			return is_claimed(&"mars")
+		&"verdant_dock":
+			return is_claimed(&"kryo")
+	return false
 
 
 func buy_part(id: StringName) -> bool:
@@ -186,14 +211,15 @@ func repair_shield(points: float, use_rp: bool) -> bool:
 
 func to_dict() -> Dictionary:
 	return {"rp": rp, "materials": materials, "shield": shield, "owned_parts": owned_parts,
-		"loadout": loadout, "abilities": abilities, "flags": flags,
+		"loadout": loadout, "abilities": abilities, "flags": flags, "claimed": claimed,
 		"location": location, "settings": settings}
 
 
+const PLANETS: Array[StringName] = [&"mars", &"kryo", &"verdance"]
 const DOCKS: Array[StringName] = [&"mars_dock", &"phobos_dock"]
 const FIELD_TYPES := {"rp": TYPE_FLOAT, "materials": TYPE_DICTIONARY, "shield": TYPE_FLOAT, "owned_parts": TYPE_ARRAY,
 	"loadout": TYPE_DICTIONARY, "abilities": TYPE_ARRAY, "flags": TYPE_DICTIONARY, "location": TYPE_STRING,
-	"settings": TYPE_DICTIONARY}
+	"settings": TYPE_DICTIONARY, "claimed": TYPE_ARRAY}
 
 
 ## Tolerant of missing keys and JSON number types. False (state untouched) on a wrong field type.
@@ -226,6 +252,9 @@ func from_dict(d: Dictionary) -> bool:
 	flags = {}
 	for k: Variant in d.get("flags", {}):
 		flags[StringName(k)] = d.flags[k]
+	for p: Variant in d.get("claimed", []):
+		if typeof(p) in [TYPE_STRING, TYPE_STRING_NAME]:
+			claim_planet(StringName(p))
 	var loc := StringName(d.get("location", "mars_dock"))
 	location = loc if loc in DOCKS else &"mars_dock"
 	for k: Variant in d.get("settings", {}):

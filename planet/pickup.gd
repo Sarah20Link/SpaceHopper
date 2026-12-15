@@ -5,7 +5,8 @@ extends Area2D
 
 signal collected(kind: StringName)
 
-var kind: StringName = &"ore_iron"  ## manifest id: ore_iron | data_core | module_thermal
+var kind: StringName = &"ore_iron"  ## manifest id: ore_<material> | data_core | a module art id
+var ability: StringName = &""  ## granted on pickup (modules)
 var pid: StringName = &""
 
 
@@ -30,13 +31,12 @@ func _ready() -> void:
 func _on_body(b: Node2D) -> void:
 	if not b is Pilot:
 		return
-	match kind:
-		&"ore_iron":
-			GameState.add_material(&"iron", GameState.balance.iron_per_ore)
-		&"data_core":
-			GameState.add_rp(GameState.balance.rp_per_data_core)
-		&"module_thermal":
-			GameState.grant_ability(&"thermal_plating")
+	if kind.begins_with("ore_"):
+		GameState.add_material(StringName(kind.trim_prefix("ore_")), GameState.balance.iron_per_ore)
+	elif kind == &"data_core":
+		GameState.add_rp(GameState.balance.rp_per_data_core)
+	if ability != &"":
+		GameState.grant_ability(ability)
 	GameState.set_flag(flag_for(pid))
 	PlanetFx.sfx(&"sfx_pickup")
 	collected.emit(kind)

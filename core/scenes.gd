@@ -7,7 +7,7 @@ const INTRO := "res://ui/intro.tscn"
 const DOCK := "res://ui/dock.tscn"               ## ship screen for GameState.location
 const ROUTE_SELECT := "res://flight/route_select.tscn"
 const FLIGHT := "res://flight/flight.tscn"
-const MARS_OUTSKIRTS := "res://planet/mars_outskirts.tscn"
+const PLANET := "res://planet/planet.tscn"       ## level for GameState.location (see PlanetData)
 
 ## Transient data for the next scene, e.g. {"route": &"risky", "to": &"phobos_dock"}. Not saved.
 static var payload: Dictionary = {}

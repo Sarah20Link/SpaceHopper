@@ -13,6 +13,7 @@ Functions:
 - can_afford(cost:Dictionary) -> bool      cost like {"rp":20,"iron":5}
 - spend(cost:Dictionary) -> bool           false and no change if short
 - has_ability(id) -> bool / grant_ability(id) -> void   (e.g. &"thermal_plating")
+- claim_planet(id) / is_claimed(id) / is_charted(dest_dock) -> bool   claimed:Array[StringName] (&"mars"|&"kryo"|&"verdance", saved, validated in from_dict). Charted: mars_dock+phobos_dock always, ice_dock after mars claimed, verdant_dock after kryo claimed
 - set_flag(id, value=true) -> void / get_flag(id) -> Variant   (unset = false; e.g. &"boss_rust_warden_defeated")
 - buy_part(id) -> bool       false if unknown, already owned or unaffordable
 - equip(id) -> bool          free swap; false if not owned. Clamps shield to new shield_max
@@ -46,3 +47,9 @@ shield_repair_iron_per_point, shield_repair_rp_per_point, pilot_max_hp
 
 ## Art (core/art.gd, static)
 play(node:Node, id:StringName) -> void   one-shot SFX: AudioStreamPlayer added to node, frees itself on finish. No per-player volume: SFX volume is the Master bus (UiUtil.apply_settings).
+
+## PlanetData (Resource, planet/planet_data.gd; instances in planet/planets/*.tres)
+id, display_name, dock_id, map_path, tileset_id, backdrop (sky, far, near... Art ids), tint, clear_color, material (&"iron"|&"ice"|&"bio"),
+ability_id + module_art + ability_text (marker `M`), gates (glyph -> ability id; `G` heat curtain, `I` Ion door needs &"ion_key"),
+boss:BossData, boss_script, boss_name, enemies / hazards (glyph -> Script or PackedScene).
+`PlanetData.for_dock(dock)` -> PlanetData or null (Explore button hidden on null). planet/planet.tscn builds GameState.location's planet; beating its boss sets flag boss_<id>_defeated and claims it.

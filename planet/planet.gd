@@ -1,18 +1,17 @@
 extends Node2D
-## Mars Outskirts: builds the level from maps/mars_outskirts.txt (see MapParser for the legend).
-## Markers: S ship+pad, P pilot start, C crawler, V vent, o ore, d data core, M thermal module,
-## B beacon, G heat curtain, L arena lock wall, T arena trigger, W boss.
+## Builds the level for the current planet (PlanetData of GameState.location) from its map (see MapParser).
+## Fixed markers: S ship+pad, P pilot start, o ore, d data core, M ability module, B beacon,
+## L arena lock wall, T arena trigger, W boss. Other glyphs come from PlanetData: enemies, hazards, gates.
 
-const MAP := "res://planet/maps/mars_outskirts.txt"
-const BOSS := preload("res://planet/rust_warden.tres")
 const T := MapParser.TILE
-const PICKUPS := {"o": &"ore_iron", "d": &"data_core", "M": &"module_thermal"}
-const FLAG_GATE := &"gate_heat_open"
+## Gate look per glyph: sprite, hurts without the ability, tint. G = heat curtain, I = Ion door.
+const GATE_LOOK := {"G": [&"heat_curtain", true, Color.WHITE], "I": [&"ion_door", false, Color.WHITE]}
 const BG_Y := 0.08  ## vertical camera factor for backdrops, clamped so mesas stay in view
-const FLAG_BOSS := &"boss_rust_warden_defeated"
 
 @export var look_ahead := 40.0
 
+var data: PlanetData
+var _flag_boss: StringName
 var _map: Dictionary
 var _walls := TileMapLayer.new()
 var _pilot: Pilot
@@ -30,8 +29,14 @@ var _beacons: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	RenderingServer.set_default_clear_color(Color("1a1020"))
-	_map = MapParser.parse(FileAccess.get_file_as_string(MAP))
+	data = PlanetData.for_dock(GameState.location)  # saves at mars_dock keep working
+	if data == null:
+		data = load("res://planet/planets/mars.tres")
+	_flag_boss = StringName("boss_%s_defeated" % data.boss.id)
+	if GameState.get_flag(_flag_boss):
+		GameState.claim_planet(data.id)  # saves from before claiming existed
+	RenderingServer.set_default_clear_color(data.clear_color)
+	_map = MapParser.parse(FileAccess.get_file_as_string(data.map_path))
 	_build_background()
 	_build_tiles()
 	_build_pilot()
@@ -84,17 +89,19 @@ func _build_background() -> void:
 	var sky_layer := CanvasLayer.new()
 	sky_layer.layer = -20
 	var sky := TextureRect.new()
-	sky.texture = Art.texture(&"mars_sky")
+	sky.texture = Art.texture(data.backdrop[0])
 	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sky.stretch_mode = TextureRect.STRETCH_SCALE
 	sky_layer.add_child(sky)
 	add_child(sky_layer)
 	var y0 := 156.0  # screen y of each layer's bottom at the start camera (just behind the horizon)
-	for id: StringName in [&"mars_far", &"mars_near"]:
+	for i in range(1, data.backdrop.size()):
+		var id := data.backdrop[i]
 		var layer := CanvasLayer.new()
-		layer.layer = -19 if id == &"mars_far" else -18
+		layer.layer = -20 + i
 		var s := Sprite2D.new()
+		s.modulate = data.tint
 		s.texture = Art.texture(id)
 		s.centered = false
 		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -107,7 +114,7 @@ func _build_background() -> void:
 
 
 func _make_tileset() -> Dictionary:
-	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://" + Art.entry(&"tileset_mars")["atlas_json"]))
+	var json: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://" + Art.entry(data.tileset_id)["atlas_json"]))
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(T, T)
 	ts.add_physics_layer()
@@ -115,7 +122,7 @@ func _make_tileset() -> Dictionary:
 	ts.add_physics_layer()
 	ts.set_physics_layer_collision_layer(1, 2)   # one-way ledges (pilot can drop through)
 	var src := TileSetAtlasSource.new()
-	src.texture = Art.texture(&"tileset_mars")
+	src.texture = Art.texture(data.tileset_id)
 	src.texture_region_size = Vector2i(T, T)
 	var coords := {}
 	for key: String in json["coords"]:
@@ -187,45 +194,53 @@ func _build_entities() -> void:
 		var ship := Art.sprite({&"s": &"ship_parked"})
 		ship.position = Vector2(pad.position.x, (c.y + 1) * T + 2.0)
 		add_child(ship)
-	for c: Vector2i in m.get("C", []):
-		var e := Crawler.new()
-		e.position = MapParser.foot(c)
-		add_child(e)
-	for c: Vector2i in m.get("V", []):
-		var v := Hazard.new()
-		v.position = MapParser.foot(c)
-		add_child(v)
-	for marker: String in PICKUPS:
+	for src: Dictionary in [data.enemies, data.hazards]:
+		for glyph: String in src:
+			for c: Vector2i in m.get(glyph, []):
+				var e := PlanetData.make(src[glyph]) as Node2D
+				e.position = MapParser.foot(c)
+				add_child(e)
+	var pickups := {"o": StringName("ore_" + data.material), "d": &"data_core", "M": data.module_art}
+	for marker: String in pickups:
 		for c: Vector2i in m.get(marker, []):
 			var id := StringName("%s_%d_%d" % [marker, c.x, c.y])
 			if GameState.get_flag(Pickup.flag_for(id)):
 				continue
 			var p := Pickup.new()
-			p.kind = PICKUPS[marker]
+			p.kind = pickups[marker]
+			if marker == "M":
+				p.ability = data.ability_id
 			p.pid = id
 			p.position = MapParser.centre(c)
 			p.collected.connect(_on_pickup)
 			add_child(p)
 	for c: Vector2i in m.get("B", []):
 		_make_beacon(c)
-	if not GameState.get_flag(FLAG_GATE):
-		for c: Vector2i in m.get("G", []):
+	for glyph: String in data.gates:
+		for c: Vector2i in m.get(glyph, []):
+			var fl := StringName("gate_%s_%d_%d" % [glyph, c.x, c.y])
+			if GameState.get_flag(fl):
+				continue
+			var look: Array = GATE_LOOK[glyph]
 			var g := Hazard.new()
-			g.sprite_id = &"heat_curtain"
+			g.sprite_id = look[0]
+			g.hurts = look[1]
+			g.modulate = look[2]
+			g.ability = data.gates[glyph]
 			g.box = Vector2(24, 48)
 			g.solid = true
 			g.position = MapParser.foot(c)
-			g.opened.connect(_on_gate_opened)
+			g.opened.connect(_on_gate_opened.bind(fl))
 			add_child(g)
-	if GameState.get_flag(FLAG_BOSS):
+	if GameState.get_flag(_flag_boss):
 		return
 	_lock_cells.assign(m.get("L", []))
 	for c: Vector2i in m.get("T", []):
 		var a := _make_area(MapParser.foot(c) + Vector2(0, -48), Vector2(T, 96), Vector2.ZERO)
 		a.body_entered.connect(_on_arena_entered)
 	for c: Vector2i in m.get("W", []):
-		_boss = Boss.new()
-		_boss.data = BOSS
+		_boss = PlanetData.make(data.boss_script) as Boss
+		_boss.data = data.boss
 		_boss.target = _pilot
 		_boss.position = MapParser.foot(c)
 		_boss.hp_changed.connect(func(hp: int, mx: int) -> void: _hud.set_boss(hp, mx, _locked))
@@ -270,12 +285,12 @@ func _make_beacon(c: Vector2i) -> void:
 
 func _on_pickup(kind: StringName) -> void:
 	SaveService.save_game()
-	if kind == &"module_thermal":
-		_hud.banner("Thermal Plating acquired: heat no longer hurts you")
+	if kind == data.module_art:
+		_hud.banner(data.ability_text)
 
 
-func _on_gate_opened() -> void:
-	GameState.set_flag(FLAG_GATE, true)
+func _on_gate_opened(flag: StringName) -> void:
+	GameState.set_flag(flag, true)
 	SaveService.save_game()
 
 
@@ -289,7 +304,7 @@ func _set_lock(on: bool) -> void:
 
 
 func _on_arena_entered(b: Node2D) -> void:
-	if b is Pilot and is_instance_valid(_boss) and BossData.can_lock(_locked, GameState.get_flag(FLAG_BOSS), _boss.is_dormant()):
+	if b is Pilot and is_instance_valid(_boss) and BossData.can_lock(_locked, GameState.get_flag(_flag_boss), _boss.is_dormant()):
 		_set_lock(true)
 		_boss.start()
 		_hud.set_boss(_boss.hp, _boss.data.max_hp, true)
@@ -297,15 +312,16 @@ func _on_arena_entered(b: Node2D) -> void:
 
 func _on_boss_defeated() -> void:
 	GameState.add_rp(GameState.balance.rp_boss)
-	GameState.set_flag(FLAG_BOSS)
+	GameState.set_flag(_flag_boss)
+	GameState.claim_planet(data.id)
 	_set_lock(false)
 	_hud.set_boss(0, 1, false)
-	_hud.banner("Rust Warden defeated: +%d RP" % GameState.balance.rp_boss, 4.0)
+	_hud.banner("%s defeated: +%d RP" % [data.boss_name, GameState.balance.rp_boss], 4.0)
 	SaveService.save_game()
 
 
 func _on_pilot_died() -> void:
-	if _locked and is_instance_valid(_boss) and not GameState.get_flag(FLAG_BOSS):
+	if _locked and is_instance_valid(_boss) and not GameState.get_flag(_flag_boss):
 		_set_lock(false)
 		_boss.reset()
 		_hud.set_boss(0, 1, false)

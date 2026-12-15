@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="PlanetData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://planet/planet_data.gd" id="1"]
+[ext_resource type="Resource" path="res://planet/rust_warden.tres" id="2"]
+[ext_resource type="Script" path="res://planet/boss.gd" id="3"]
+[ext_resource type="Script" path="res://planet/crawler.gd" id="4"]
+[ext_resource type="Script" path="res://planet/hazard.gd" id="5"]
+
+[resource]
+script = ExtResource("1")
+id = &"mars"
+display_name = "Mars Outskirts"
+dock_id = &"mars_dock"
+map_path = "res://planet/maps/mars_outskirts.txt"
+tileset_id = &"tileset_mars"
+backdrop = Array[StringName]([&"mars_sky", &"mars_far", &"mars_near"])
+material = &"iron"
+ability_id = &"thermal_plating"
+module_art = &"module_thermal"
+ability_text = "Thermal Plating acquired: heat no longer hurts you"
+gates = {
+"G": &"thermal_plating",
+"I": &"ion_key"
+}
+boss = ExtResource("2")
+boss_script = ExtResource("3")
+boss_name = "Rust Warden"
+enemies = {
+"C": ExtResource("4")
+}
+hazards = {
+"V": ExtResource("5")
+}

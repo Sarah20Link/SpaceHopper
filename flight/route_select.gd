@@ -72,7 +72,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _pick(id: StringName) -> void:
 	if id == _from:
 		_say("You are here")
-	elif not RouteData.DESTS[id]["unlocked"]:
+	elif not GameState.is_charted(id):
 		_say("Not charted yet")
 	else:
 		_dest = id
@@ -98,14 +98,14 @@ func _draw_map() -> void:
 	for id: StringName in RouteData.DESTS:
 		var d: Dictionary = RouteData.DESTS[id]
 		var c: Vector2 = d["pos"] * _map.size
-		if d["unlocked"] and id != _from:
+		if GameState.is_charted(id) and id != _from:
 			var n := int(a.distance_to(c) / 6.0)
 			for i in range(1, n):
 				_map.draw_circle(a.lerp(c, float(i) / n), 1.0, Color(COL_OK, 0.6))
-		var col := COL_LOCK if not d["unlocked"] else (COL_SEL if id == _dest else COL_OK)
+		var col := COL_LOCK if not GameState.is_charted(id) else (COL_SEL if id == _dest else COL_OK)
 		_map.draw_circle(c, 9.0 if id == _dest else 7.0, col.darkened(0.5))
 		_map.draw_arc(c, 9.0 if id == _dest else 7.0, 0, TAU, 24, col, 2.0)
-		var text: String = d["name"] if d["unlocked"] else "???"
+		var text: String = d["name"] if GameState.is_charted(id) else "???"
 		_map.draw_string(font, c + Vector2(-50, 24), text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, col)
 		if id == _from:
 			_map.draw_circle(c, 3.0, COL_SEL)

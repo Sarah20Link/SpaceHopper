@@ -101,9 +101,9 @@ func _left(at_mars: bool) -> Control:
 	GameState.changed.connect(_tint_ship.bind(ship))
 	c.add_child(stage)
 	var explore := UiUtil.button("Explore", _explore)
-	explore.disabled = not at_mars
+	explore.visible = PlanetData.for_dock(GameState.location) != null
 	c.add_child(explore)
-	if not at_mars:
+	if not explore.visible:
 		var n := UiUtil.label("No landing site surveyed yet", &"Hint")
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		c.add_child(n)
@@ -324,7 +324,7 @@ func shortage_text(cost: Dictionary) -> String:
 
 
 func _explore() -> void:
-	Scenes.go(get_tree(), Scenes.MARS_OUTSKIRTS)
+	Scenes.go(get_tree(), Scenes.PLANET)
 
 
 func _launch() -> void:
