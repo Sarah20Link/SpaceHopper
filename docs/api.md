@@ -21,6 +21,8 @@ Functions:
 - get_part(id) -> PartData / all_parts() -> Array   (every PartData in data/parts/, for the builder UI)
 - ship_stats() -> Dictionary: hull_max, shield_max, speed_mult, handling_mult, fire_interval, damage,
   pattern, weapon_slots, repair_cost_mult, paint_color
+- ship_art(parked:bool) -> StringName   art id for the equipped hull (ship_player|ship_parked|ship_hauler|ship_hauler_parked)
+- all_claimed() -> bool   flag `ending_seen` (set by the dock when it plays ui/ending.gd)
 - shield_repair_cost(points:float, use_rp:bool) -> Dictionary   {"iron":n} or {"rp":n}
 - repair_shield(points:float, use_rp:bool) -> bool   points clamped to missing shield; pays cost; false if short/full
 - to_dict() -> Dictionary / from_dict(d) -> bool   (false + state untouched on wrong field types; bad location/loadout fall back, numbers clamp >= 0)
@@ -37,10 +39,10 @@ Signal `suspended()` - app paused or lost focus (after save; all input actions, 
 
 ## PartData (Resource, data/part_data.gd)
 id, display_name, slot (PartData.Slot: HULL, ENGINE, WEAPON, SHIELD, PAINT), cost:Dictionary, hull_max, weapon_slots,
-speed_mult, handling_mult, fire_interval, damage, pattern (&"single"|&"spread"), shield_max, repair_cost_mult, paint_color.
+speed_mult, handling_mult, fire_interval, damage, pattern (&"single"|&"spread"|&"pierce"), shield_max, repair_cost_mult, paint_color.
 
 ## Part ids (data/parts/*.tres; starters marked *)
-hull_scout*, engine_std*, engine_ion, weapon_pulse*, weapon_scatter, shield_std*, shield_heavy, paint_rust*, paint_teal
+hull_scout*, hull_hauler (100 HP, x0.85 speed+handling; rp+iron+ice), engine_std*, engine_ion, weapon_pulse*, weapon_scatter, weapon_beam (piercing, bio), shield_std*, shield_heavy, paint_rust*, paint_teal
 
 ## Balance (data/balance.tres, via GameState.balance)
 rp_asteroid, rp_enemy, rp_arrival_bonus, iron_per_ore, rp_per_data_core, rp_boss,

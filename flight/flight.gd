@@ -240,7 +240,7 @@ func _build_ship() -> void:
 	_ship.collision_layer = L_PLAYER
 	_ship.collision_mask = 0
 	_ship.position = Vector2(60, screen.y / 2)
-	var spr := Art.sprite({&"fly": &"ship_player"})
+	var spr := Art.sprite({&"fly": gs.ship_art(false)})
 	spr.modulate = Color.WHITE.lerp(stats.paint_color, 0.25)  # ponytail: light tint; real paint = palette-swapped stripe layer later
 	_ship.add_child(spr)
 	_ship.add_child(_shape(SHIP_HIT))
@@ -538,7 +538,8 @@ func _on_hit(me: Mover, other: Area2D) -> void:
 	match me.kind:
 		"pbullet":
 			if other is Mover and not other.is_queued_for_deletion():
-				me.queue_free()
+				if stats.pattern != &"pierce":  # spore lance shots pass through
+					me.queue_free()
 				other.hp -= me.dmg
 				if other.hp > 0.0:
 					_sfx(&"sfx_hit")

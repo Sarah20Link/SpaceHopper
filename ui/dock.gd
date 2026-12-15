@@ -2,11 +2,14 @@ extends Control
 ## Ship screen for GameState.location: repair, builder, explore, launch.
 
 const SETTINGS := preload("res://ui/settings.tscn")
+const ENDING := preload("res://ui/ending.gd")
 const SKIES := {&"mars_dock": &"mars_sky", &"ice_dock": &"kryo_sky", &"verdant_dock": &"verdance_sky"}
 const SLOT_NAMES: Array[String] = ["Hull", "Engine", "Weapon", "Shield", "Paint"]
 
 var _rp: Label
 var _iron: Label
+var _ice: Label
+var _bio: Label
 var _bar: ProgressBar
 var _bar_text: Label
 var _repair_box: VBoxContainer
@@ -37,6 +40,16 @@ func _ready() -> void:
 	body.add_child(_right())
 	GameState.changed.connect(_refresh)
 	_refresh()
+	if GameState.all_claimed() and not GameState.get_flag(&"ending_seen"):
+		_ending()
+
+
+func _ending() -> void:
+	GameState.set_flag(&"ending_seen")
+	SaveService.save_game()
+	var e: VBoxContainer = ENDING.new()
+	var ov := UiUtil.overlay(self, e)
+	e.done.connect(ov.queue_free)
 
 
 func _icon(id: StringName) -> TextureRect:
@@ -54,16 +67,24 @@ func _header() -> Control:
 	p.add_child(h)
 	h.add_child(_icon(&"icon_rp"))
 	_rp = UiUtil.label("")
-	_rp.custom_minimum_size.x = 36
+	_rp.custom_minimum_size.x = 30
 	h.add_child(_rp)
 	h.add_child(_icon(&"icon_iron"))
 	_iron = UiUtil.label("")
-	_iron.custom_minimum_size.x = 28
+	_iron.custom_minimum_size.x = 20
 	h.add_child(_iron)
+	h.add_child(_icon(&"icon_ice"))
+	_ice = UiUtil.label("")
+	_ice.custom_minimum_size.x = 20
+	h.add_child(_ice)
+	h.add_child(_icon(&"icon_bio"))
+	_bio = UiUtil.label("")
+	_bio.custom_minimum_size.x = 20
+	h.add_child(_bio)
 	h.add_child(_icon(&"icon_shield"))
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
-	_bar.custom_minimum_size = Vector2(110, 14)
+	_bar.custom_minimum_size = Vector2(56, 14)
 	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_bar_text = UiUtil.label("")
 	_bar_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -90,15 +111,25 @@ func _left() -> Control:
 	var name_l := UiUtil.label(RouteData.DOCK_NAMES[RouteData.safe_dock(GameState.location)], &"Heading")
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	c.add_child(name_l)
+	var claims := HBoxContainer.new()
+	claims.alignment = BoxContainer.ALIGNMENT_CENTER
+	for pid in GameState.claimed:
+		var ic := _icon(StringName("planet_" + pid))
+		ic.tooltip_text = "%s claimed" % String(pid).capitalize()
+		claims.add_child(ic)
+	if not GameState.claimed.is_empty():
+		claims.add_child(UiUtil.label("Claimed", &"Hint"))
+	c.add_child(claims)
 	var stage := Control.new()
 	stage.custom_minimum_size.y = 84
 	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var pad := _sprite(&"landing_pad", Vector2(66, 78))
-	var ship := _sprite(&"ship_parked", Vector2(66, 78) + (Vector2(Art.entry(&"landing_pad")["ship_rest"][0], 0) - Vector2(32, 15)) * 2.0)
+	var ship := _sprite(GameState.ship_art(true), Vector2(66, 78) + (Vector2(Art.entry(&"landing_pad")["ship_rest"][0], 0) - Vector2(32, 15)) * 2.0)
 	stage.add_child(pad)
 	stage.add_child(ship)
 	_tint_ship(ship)
 	GameState.changed.connect(_tint_ship.bind(ship))
+	GameState.changed.connect(func() -> void: ship.texture = Art.texture(GameState.ship_art(true)))
 	c.add_child(stage)
 	var explore := UiUtil.button("Explore", _explore)
 	explore.visible = PlanetData.for_dock(GameState.location) != null
@@ -295,6 +326,8 @@ func _buy_or_equip(id: StringName, owned: bool) -> void:
 func _refresh() -> void:
 	_rp.text = str(GameState.rp)
 	_iron.text = str(GameState.materials.get(&"iron", 0))
+	_ice.text = str(GameState.materials.get(&"ice", 0))
+	_bio.text = str(GameState.materials.get(&"bio", 0))
 	var mx: float = GameState.ship_stats().shield_max
 	_bar.max_value = mx
 	_bar.value = GameState.shield

@@ -193,6 +193,17 @@ func ship_stats() -> Dictionary:
 	return s
 
 
+## Ship art id for the equipped hull (flying or parked); paint tint is applied by the caller.
+func ship_art(parked: bool) -> StringName:
+	var hauler := part(PartData.Slot.HULL).id == &"hull_hauler"
+	return (&"ship_hauler_parked" if parked else &"ship_hauler") if hauler else (&"ship_parked" if parked else &"ship_player")
+
+
+## True once all three planets are claimed.
+func all_claimed() -> bool:
+	return claimed.size() >= PLANETS.size()
+
+
 ## Price of repairing `points` shield: {"iron": n} or {"rp": n} (rounded up).
 func shield_repair_cost(points: float, use_rp: bool) -> Dictionary:
 	var rate := balance.shield_repair_rp_per_point if use_rp else balance.shield_repair_iron_per_point

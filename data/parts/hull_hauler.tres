@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/part_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hull_hauler"
+display_name = "Hauler Hull"
+slot = 0
+cost = {"rp": 40, "iron": 10, "ice": 6}
+hull_max = 100.0
+weapon_slots = 1
+speed_mult = 0.85
+handling_mult = 0.85
