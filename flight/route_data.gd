@@ -18,6 +18,13 @@ extends Resource
 @export var dark_drain := 3.0       ## shield per second inside a patch
 
 const DOCK_NAMES := {&"mars_dock": "Mars Colony", &"phobos_dock": "Phobos Relay"}
+## Galaxy map: id -> name, pos (0..1 on the map), unlocked. Locked ones show as "???" until M4.
+const DESTS := {
+	&"mars_dock": {"name": "Mars Colony", "pos": Vector2(0.16, 0.62), "unlocked": true},
+	&"phobos_dock": {"name": "Phobos Relay", "pos": Vector2(0.42, 0.3), "unlocked": true},
+	&"ice_dock": {"name": "Ice moon", "pos": Vector2(0.66, 0.72), "unlocked": false},
+	&"verdant_dock": {"name": "Verdant world", "pos": Vector2(0.86, 0.28), "unlocked": false},
+}
 
 
 ## Known dock key or Mars; never a KeyError on DOCK_NAMES.

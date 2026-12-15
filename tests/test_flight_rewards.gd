@@ -45,3 +45,12 @@ func test_settings_flags_validated() -> void:
 	gs.from_dict(d)
 	runner.check(gs.settings.left_handed == false and gs.settings.show_fps == true, "non-bool flag loads as off, bool kept")
 	gs.free()
+
+
+func test_galaxy_destinations() -> void:
+	runner.check(RouteData.DESTS.size() == 4, "four map destinations")
+	runner.check(not RouteData.DESTS[&"ice_dock"]["unlocked"] and not RouteData.DESTS[&"verdant_dock"]["unlocked"], "ice and verdant locked")
+	runner.check(RouteData.dest_for(&"mars_dock", &"ice_dock") == &"phobos_dock", "locked dest -> other dock")
+	runner.check(RouteData.dest_for(&"phobos_dock", &"verdant_dock") == &"mars_dock", "locked dest from Phobos -> Mars")
+	for id: StringName in RouteData.DOCK_NAMES:
+		runner.check(RouteData.DESTS[id]["unlocked"], "real dock %s is unlocked" % id)

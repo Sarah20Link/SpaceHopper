@@ -23,6 +23,28 @@
 ## Needs user
 - Real-device test when a borrowed or test Android phone is available.
 
+## Feedback round 2 (2026-12-15)
+Easier Rust Warden, bigger arena, Mars Outskirts map doubled, galaxy map on Launch.
+
+## M4 plan (user asked for it before the playtest, 2026-12-15)
+Galaxy: Mars ↔ Phobos Relay (safe + risky, exist) · Phobos → **Kryo** ice moon (debris + weavers) · Kryo → **Verdance** jungle world (black-hole pull). 4 flights.
+Claiming: beating a planet's boss claims it and charts the next destination on the galaxy map.
+| Planet | Material | Hazard | Ability found | Boss |
+|---|---|---|---|---|
+| Mars | iron | heat vents | Thermal Plating | Rust Warden |
+| Kryo | ice | thin ice / freezing water | Ion Key (opens sealed doors, also one on Mars) | Glacier Maw: burrows, ice-spike rain |
+| Verdance | spores→bio | spore clouds | Spore Filter | Bloom Tyrant: rooted, spore volleys, vine sweeps |
+Hull 2 "Hauler" (more HP, slower). Parts reach ~10. Ending card after the third claim.
+| # | Task | Owner |
+|---|---|---|
+| 1 | Planet scene from data (PlanetData: map, palette, boss, ability), Mars ported | Builder |
+| 2 | Kryo + Verdance tiles, enemies, bosses, Hauler, SFX + manifest | Artist |
+| 3 | Kryo map, enemies, Glacier Maw | Builder |
+| 4 | Verdance map, enemies, Bloom Tyrant | Builder |
+| 5 | Routes, docks, galaxy unlocks, claim state, save | Builder |
+| 6 | Hauler + parts, dock shows claims, ending | Builder |
+| 7 | Review, APK, emulator pass | Reviewer + Runner |
+
 ## M2 tasks
 | # | Task | Owner | Files |
 |---|---|---|---|

@@ -30,6 +30,16 @@ func test_real_map_has_route_markers() -> void:
 	for k in ["S", "P", "C", "V", "o", "d", "M", "B", "G", "L", "T", "W"]:
 		runner.check(m.markers.has(k), "mars map has marker " + k)
 	runner.check(m.markers["M"].size() == 1 and m.markers["W"].size() == 1, "one module, one boss")
+	runner.check(m.size.x >= 230 and m.size.y >= 50, "map is the doubled size")
+	runner.check(m.markers["d"].size() >= 6 and m.markers["C"].size() >= 12, "map has content")
+	var w: Vector2i = m.markers["W"][0]
+	var l: Vector2i = m.markers["L"][0]
+	runner.check(w.x - l.x >= 30, "arena is wide")
+	var open_rows := 0
+	while not m.solid.has(Vector2i(w.x, w.y - open_rows)):
+		open_rows += 1
+	runner.check(open_rows >= 14, "arena is tall")
+	runner.check(m.markers["G"][0].x < l.x and m.markers["M"][0].x < m.markers["G"][0].x, "plating before gate")
 
 
 func test_boss_phase_selection() -> void:
@@ -38,6 +48,7 @@ func test_boss_phase_selection() -> void:
 	runner.check(d.phase_index(0.4) == 1 and d.phase_index(0.01) == 1, "phase 2 below 50%")
 	runner.check(d.phases[1].attacks.has(&"slam") and not d.phases[0].attacks.has(&"slam"), "slam only in phase 2")
 	runner.check(float(d.phases[1].telegraph) < float(d.phases[0].telegraph), "phase 2 telegraph shorter")
+	runner.check(d.max_hp <= 16 and float(d.phases[0].telegraph) >= 0.9 and float(d.phases[1].telegraph) >= 0.65, "warden is gentle")
 
 
 func test_boss_relock_guard() -> void:

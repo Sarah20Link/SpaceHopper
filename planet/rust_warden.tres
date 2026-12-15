@@ -5,17 +5,17 @@
 [resource]
 script = ExtResource("1")
 id = &"rust_warden"
-max_hp = 24
-rest_time = 0.8
-charge_speed = 210.0
-stun_time = 1.5
+max_hp = 16
+rest_time = 1.4
+charge_speed = 150.0
+stun_time = 2.5
 rock_speed = 70.0
 phases = Array[Dictionary]([{
 "attacks": [&"charge"],
 "hp_below": 1.0,
-"telegraph": 0.6
+"telegraph": 1.0
 }, {
 "attacks": [&"charge", &"slam"],
 "hp_below": 0.5,
-"telegraph": 0.4
+"telegraph": 0.7
 }])
