@@ -1,11 +1,11 @@
-# Monetization - MOCK ONLY
+# Monetization
 
-Ads are the revenue plan (decisions.md 2026-12-16). Nothing real is enabled: no SDK, no network, no ad/device ids.
+Ads are the revenue plan (decisions.md 2026-12-16). Desktop/editor/tests use the mock provider (no network). On Android, with the Poing Studios AdMob plugin 5.1.0 (`addons/admob`, user-approved), `autoload/ad_provider_admob.gd` is used. It runs UMP consent, then MobileAds.initialize, then preloads one interstitial and one rewarded (reloaded after each show). Failures only make ads unavailable. Ad unit ids are TEST ids in one const dict (`IDS`) and the App ID is project setting `admob/general/android/app_id`; replace both with real ids before release. Request config: max content rating T, not child-directed, not under-age. Banner: standard 320x50 dp at bottom-centre, with reserved layout height computed from screen dpi and stretch scale. Fullscreen ads pause the tree. A rewarded ad is granted only on the earned-reward callback. Settings shows "Privacy options" only when UMP requires it.
 
 ## Structure
 - `Monetization` autoload = the only API (rules, caps, ad_free). It shows things through
   `autoload/ad_provider_mock.gd` (`is_busy`, `show_rewarded`, `show_interstitial`, `show_banner`, `hide_banner`,
-  signal `finished(completed)`). A real AdMob plugin replaces that one script.
+  signal `finished(completed)`). `ad_provider_admob.gd` has the same members plus `can_show(kind)`, `BANNER`, `privacy_options_required()`, `show_privacy_options()`; Monetization picks it only on Android with the plugin singleton present.
 - `ui/ad_mock.gd` = the mock fullscreen overlay.
 
 ## Placements (all numbers in `data/balance.tres`, Ads group)
@@ -26,7 +26,7 @@ Purchases later via RevenueCat + Supabase (not now).
 
 ## Real AdMob step needs from the user
 1. AdMob account, app id (per platform), ad unit ids (banner, interstitial, rewarded).
-2. Install a Godot AdMob Android plugin (new addon + export template changes: needs approval).
+2. (Done) AdMob plugin installed; Gradle build required for export.
 3. Google UMP consent form for EEA/UK before the first ad request; non-personalised if declined.
 4. Privacy policy URL covering ads and consent.
 5. Play Data safety: ads collect/share device ids (advertising id) and usage data; iOS privacy labels to match.

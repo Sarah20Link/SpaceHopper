@@ -19,7 +19,10 @@ var _rewarded_arrival := false  # an arrival ad was just watched: skip this arri
 
 
 func _ready() -> void:
-	_p = Provider.new()
+	if OS.get_name() == "Android" and Engine.has_singleton("PoingGodotAdMob"):
+		_p = load("res://autoload/ad_provider_admob.gd").new()
+	else:
+		_p = Provider.new()  # desktop, editor, tests
 	add_child(_p)
 	_p.finished.connect(_on_done)
 
@@ -43,7 +46,7 @@ func used(kind: StringName) -> int:
 
 
 func can_offer(kind: StringName) -> bool:
-	return String(kind) in GameState.AD_KINDS and not _p.is_busy() and used(kind) < cap(kind)
+	return String(kind) in GameState.AD_KINDS and not _p.is_busy() and (not _p.has_method("can_show") or _p.can_show(kind)) and used(kind) < cap(kind)
 
 
 func set_ad_free(on: bool) -> void:
@@ -98,9 +101,24 @@ func mission_done() -> void:
 func banner_for(box: MarginContainer) -> void:
 	if GameState.ad_free:
 		return
-	box.add_theme_constant_override("margin_bottom", box.get_theme_constant("margin_bottom") + int(Provider.BANNER.y) + 2)
+	box.add_theme_constant_override("margin_bottom", box.get_theme_constant("margin_bottom") + int(ceilf(_p.BANNER.y)) + 2)
 	_p.show_banner()
 	box.tree_exiting.connect(_p.hide_banner)
+
+
+## True only on the real provider when UMP says a privacy-options entry is required.
+func privacy_options_required() -> bool:
+	return _p.has_method("privacy_options_required") and _p.privacy_options_required()
+
+
+func show_privacy_options() -> void:
+	if privacy_options_required():
+		_p.show_privacy_options()
+
+
+## "mock" off-Android (desktop, tests), "admob" on device.
+func provider_name() -> String:
+	return "admob" if _p.has_method("show_privacy_options") else "mock"
 
 
 func _grant(kind: StringName) -> void:

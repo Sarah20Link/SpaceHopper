@@ -38,3 +38,6 @@ Flags are `pickup_<planet>_<marker>_<x>_<y>` and `gate_<planet>_<glyph>_<x>_<y>`
 - Age rating target 12+ (keeps out of Families-policy ad rules).
 - Purchases later via RevenueCat + Supabase backend (not now). Real ad SDK needs user approval + their ad account before install.
 - Replaces "optional rewarded ads only" from the original brief.
+
+## 2026-12-16 — AdMob plugin installed (user approved)
+Poing Studios godot-admob-plugin v5.1.0 (MIT, addons/admob/LICENSE), Android libs from its android-template-v4.8.0 (Google Mobile Ads Next-Gen SDK via Gradle). C# and mediation parts left out. iOS binaries not installed (placeholder addons/admob/ios/bin/package.gd stops headless auto-download). Android export now uses the Gradle build template (android/, gitignored, installed by tools/build_apk.sh). Test App ID + test ad unit ids until the user's AdMob account exists.

@@ -55,6 +55,8 @@ func _ready() -> void:
 	add_child(UiUtil.label("No tracking. Ads: after missions and on menus.", &"Hint"))
 	_ads_btn = UiUtil.button("", _ask_ads)
 	_ads_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if Monetization.privacy_options_required():
+		add_child(UiUtil.button("Privacy options", Monetization.show_privacy_options))
 	var bottom := HBoxContainer.new()
 	bottom.add_child(_ads_btn)
 	bottom.add_child(UiUtil.button("Close", _close, 80))

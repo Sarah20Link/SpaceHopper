@@ -2,3 +2,6 @@
 /build/
 *.tmp
 export_credentials.cfg
+
+# Android Gradle build template (regenerate: tools/build_apk.sh installs it from the export templates)
+/android/

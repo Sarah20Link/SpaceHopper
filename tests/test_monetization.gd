@@ -139,3 +139,8 @@ func test_save_fields_validated() -> void:
 	GameState.ad_free = false
 	GameState.ad_day = ""
 	GameState.ad_counts = {}
+
+
+func test_provider_is_mock_off_android() -> void:
+	runner.check(Monetization.provider_name() == "mock", "mock provider off-Android")
+	runner.check(not Monetization.privacy_options_required(), "no privacy button on mock")
