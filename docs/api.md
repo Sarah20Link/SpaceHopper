@@ -26,7 +26,7 @@ Functions:
 - shield_repair_cost(points:float, use_rp:bool) -> Dictionary   {"iron":n} or {"rp":n}
 - repair_shield(points:float, use_rp:bool) -> bool   points clamped to missing shield; pays cost; false if short/full
 - to_dict() -> Dictionary / from_dict(d) -> bool   (false + state untouched on wrong field types; bad location/loadout fall back, numbers clamp >= 0)
-Flight routes: `RouteData.LEGS` chain Mars-Phobos-Kryo-Verdance; `RouteData.routes_for(a, b)` -> route ids for a leg (either direction), `neighbors(dock)`, `dest_for(from, to)` (falls back to first neighbour). Route .tres flags: weaver_interval, dark_matter, black_hole (+black_interval). Black hole: `Flight.hole_pull()`, tuned by hole_* exports in flight.gd. Dock names in `RouteData.DOCK_NAMES`; dock sky in `Dock.SKIES`.
+Flight routes: `RouteData.LEGS` legs Mars-Phobos, Phobos-Kryo, Phobos-Verdance (Phobos hub); `RouteData.DECOR` = unreachable uncharted map dots; `RouteData.routes_for(a, b)` -> route ids for a leg (either direction), `neighbors(dock)`, `dest_for(from, to)` (falls back to first neighbour). Route .tres flags: weaver_interval, dark_matter, black_hole (+black_interval). Black hole: `Flight.hole_pull()`, tuned by hole_* exports in flight.gd. Dock names in `RouteData.DOCK_NAMES`; dock sky in `Dock.SKIES`.
 Flight code: set `GameState.shield` directly when it takes damage, then call SaveService.save_game() on arrival.
 
 ## SaveService (autoload)

@@ -52,21 +52,28 @@ func test_galaxy_destinations() -> void:
 	var gs: Node = load("res://autoload/game_state.gd").new()
 	runner.check(not gs.is_charted(&"ice_dock") and not gs.is_charted(&"verdant_dock"), "ice and verdant locked at start")
 	runner.check(RouteData.dest_for(&"mars_dock", &"ice_dock") == &"phobos_dock", "no leg mars-kryo -> other dock")
-	runner.check(RouteData.dest_for(&"phobos_dock", &"verdant_dock") == &"mars_dock", "no leg phobos-verdance -> Mars")
+	runner.check(RouteData.dest_for(&"ice_dock", &"verdant_dock") == &"phobos_dock", "no leg kryo-verdance -> hub")
+	runner.check(RouteData.dest_for(&"phobos_dock", &"verdant_dock") == &"verdant_dock", "leg phobos-verdance kept")
+	runner.check(RouteData.dest_for(&"phobos_dock", &"x1") == &"mars_dock", "decor is never a destination")
 	runner.check(RouteData.dest_for(&"phobos_dock", &"ice_dock") == &"ice_dock", "leg phobos-kryo kept")
 	gs.free()
+
+
+func test_galaxy_art_and_decor() -> void:
+	runner.check(RouteData.DECOR.size() >= 3 and RouteData.DECOR.keys().all(func(k: StringName) -> bool: return not RouteData.DESTS.has(k) and not GameState.is_charted(k)), "decor never reachable")
+	runner.check(RouteSelect.galaxy_image().get_pixel(80, 80).a == 1.0 and RouteSelect.galaxy_image().get_data() == RouteSelect.galaxy_image().get_data(), "galaxy has a core and is deterministic")
 
 
 func test_legs_and_routes() -> void:
 	runner.check(RouteData.routes_for(&"mars_dock", &"phobos_dock") == [&"safe", &"risky"], "mars-phobos has two routes")
 	runner.check(RouteData.routes_for(&"ice_dock", &"phobos_dock") == [&"phobos_kryo"], "legs are reversible")
 	runner.check(RouteData.routes_for(&"mars_dock", &"ice_dock").is_empty(), "non-neighbours have no route")
-	runner.check(RouteData.neighbors(&"ice_dock") == [&"phobos_dock", &"verdant_dock"], "kryo neighbours")
+	runner.check(RouteData.neighbors(&"ice_dock") == [&"phobos_dock"] and RouteData.neighbors(&"phobos_dock").size() == 3, "kryo leaf, phobos hub")
 	for l: Array in RouteData.LEGS:
 		for rid: StringName in l[2]:
 			var r := RouteData.load_route(rid)
 			runner.check(r != null and r.id == rid and r.rp_max > r.rp_min, "route %s loads" % rid)
-	runner.check(RouteData.load_route(&"kryo_verdance").black_hole, "kryo_verdance has a black hole")
+	runner.check(RouteData.load_route(&"phobos_verdance").black_hole, "phobos_verdance has a black hole")
 
 
 func test_hole_pull() -> void:

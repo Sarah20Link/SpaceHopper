@@ -21,18 +21,20 @@ extends Resource
 
 const DOCK_NAMES := {&"mars_dock": "Mars Colony", &"phobos_dock": "Phobos Relay", &"ice_dock": "Kryo Base", &"verdant_dock": "Verdance Camp"}
 ## Galaxy map: id -> name, icon, pos (0..1 on the map). Locked ones show as "???" (GameState.is_charted).
-## Markers sit in the upper part of the map so the card panel below never covers them.
+## Phobos is the hub near the core; the others sit on separate spiral arms.
 const DESTS := {
-	&"mars_dock": {"name": "Mars Colony", "icon": &"planet_mars", "pos": Vector2(0.14, 0.58)},
-	&"phobos_dock": {"name": "Phobos Relay", "icon": &"planet_phobos", "pos": Vector2(0.38, 0.26)},
-	&"ice_dock": {"name": "Kryo Base", "icon": &"planet_kryo", "pos": Vector2(0.62, 0.58)},
-	&"verdant_dock": {"name": "Verdance Camp", "icon": &"planet_verdance", "pos": Vector2(0.86, 0.26)},
+	&"mars_dock": {"name": "Mars Colony", "icon": &"planet_mars", "pos": Vector2(0.14, 0.72)},
+	&"phobos_dock": {"name": "Phobos Relay", "icon": &"planet_phobos", "pos": Vector2(0.42, 0.5)},
+	&"ice_dock": {"name": "Kryo Base", "icon": &"planet_kryo", "pos": Vector2(0.78, 0.25)},
+	&"verdant_dock": {"name": "Verdance Camp", "icon": &"planet_verdance", "pos": Vector2(0.24, 0.26)},
 }
-## Chain of legs: [dock a, dock b, route ids]. Routes work in both directions.
+## Uncharted systems for show: never reachable, tap says "Not charted yet".
+const DECOR := {&"x1": Vector2(0.8, 0.7), &"x2": Vector2(0.56, 0.1), &"x3": Vector2(0.93, 0.47), &"x4": Vector2(0.42, 0.82)}
+## Legs (Phobos is the hub): [dock a, dock b, route ids]. Routes work in both directions.
 const LEGS := [
 	[&"mars_dock", &"phobos_dock", [&"safe", &"risky"]],
 	[&"phobos_dock", &"ice_dock", [&"phobos_kryo"]],
-	[&"ice_dock", &"verdant_dock", [&"kryo_verdance"]],
+	[&"phobos_dock", &"verdant_dock", [&"phobos_verdance"]],
 ]
 
 

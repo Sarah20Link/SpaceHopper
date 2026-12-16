@@ -1,3 +1,4 @@
+class_name RouteSelect
 extends Control
 ## Galaxy map: tap a charted destination, then pick Safe or Risky and Launch.
 
@@ -5,30 +6,37 @@ const HINTS := {"Dark matter": " - slows you, drains shield", "Weavers": " - sho
 const MARKER := Vector2(44, 44)  ## tap target
 const COL_OK := Color("29bddb")
 const COL_SEL := Color("f2c14e")
-const COL_LOCK := Color("5a6275")
+const COL_LOCK := Color("8a93b0")
 
 var _from: StringName
 var _dest := &""
 var _map: Control
 var _hint: Label
-var _cards: HBoxContainer
+var _side: Control
+var _cards: VBoxContainer
 
 
 func _ready() -> void:
 	if not GameState.in_progress:
 		GameState.new_game()
 	_from = RouteData.safe_dock(GameState.location)
-	add_child(AnimBg.new())
+	var bg := ColorRect.new()
+	bg.color = Color("070a1c")
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
 	var box := UiUtil.safe_box(self)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 4)
-	box.add_child(col)
+	var row := HBoxContainer.new()  # the route cards take a side column, so the map just narrows and never hides a marker
+	row.add_theme_constant_override("separation", 6)
+	box.add_child(row)
 	_map = Control.new()
-	_map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_map.clip_contents = true
 	_map.draw.connect(_draw_map)
 	_map.resized.connect(_map.queue_redraw)
-	col.add_child(_map)
+	row.add_child(_map)
 	_map.gui_input.connect(_map_input)
+	_add_galaxy()
 	for id: StringName in RouteData.DESTS:  # TextureRect nodes: draw_texture rendered these icons solid white
 		var t := TextureRect.new()
 		t.texture = Art.texture(RouteData.DESTS[id]["icon"])
@@ -48,19 +56,108 @@ func _ready() -> void:
 	back.custom_minimum_size = Vector2(64, 32)
 	back.position = Vector2.ZERO
 	_map.add_child(back)
-	var bottom := Control.new()
-	bottom.custom_minimum_size = Vector2(0, 136)
-	col.add_child(bottom)
 	_hint = UiUtil.label("Choose a destination")
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_hint.offset_top = -16
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	bottom.add_child(_hint)
-	_cards = HBoxContainer.new()
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_map.add_child(_hint)
+	_side = Control.new()
+	_side.custom_minimum_size = Vector2(200, 0)
+	_side.hide()
+	row.add_child(_side)
+	_cards = VBoxContainer.new()
 	_cards.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_cards.add_theme_constant_override("separation", 8)
-	_cards.hide()
-	bottom.add_child(_cards)
+	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cards.add_theme_constant_override("separation", 6)
+	_side.add_child(_cards)
+
+
+## Dim pixel-art spiral galaxy plus two twinkling star layers, stretched over the map.
+func _add_galaxy() -> void:
+	var layers := [[galaxy_image(), 0.6], [sparkle_image(1), 1.0], [sparkle_image(2), 1.0]]
+	for i in layers.size():
+		var t := TextureRect.new()
+		t.texture = ImageTexture.create_from_image(layers[i][0])
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_SCALE
+		t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.modulate.a = layers[i][1]
+		_map.add_child(t)
+		if i > 0:
+			var tw := t.create_tween().set_loops()
+			tw.tween_interval(i * 1.1)
+			tw.tween_property(t, "modulate:a", 0.15, 1.6).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(t, "modulate:a", 1.0, 1.6).set_trans(Tween.TRANS_SINE)
+
+
+const GAL := 160  ## galaxy texture size in px
+const ARMS := 3
+const PAL := [Color("1a1a52"), Color("3b2a80"), Color("2a6f9c"), Color("29bddb"), Color("9fe3f2")]
+
+
+static func _arm_angle(k: int, r: float) -> float:
+	return k * TAU / ARMS + 3.2 * r
+
+
+## Deterministic: glowing gold/white core, dithered violet/teal arms, dust lanes, scattered stars.
+static func galaxy_image() -> Image:
+	var img := Image.create(GAL, GAL, false, Image.FORMAT_RGBA8)
+	var c := GAL / 2.0
+	for y in GAL:
+		for x in GAL:
+			var dx := (x + 0.5 - c) / c
+			var dy := (y + 0.5 - c) / c
+			var r := sqrt(dx * dx + dy * dy)
+			if r >= 1.0:
+				continue
+			var th := atan2(dy, dx)
+			var arm := 0.0
+			var dust := 0.0
+			for k in ARMS:
+				var d := wrapf(th - _arm_angle(k, r), -PI, PI)
+				arm = maxf(arm, exp(-d * d / (0.35 + 0.3 * (1.0 - r))))
+				dust = maxf(dust, exp(-pow((d - 0.7) / 0.16, 2.0)) * smoothstep(0.1, 0.3, r))
+			var core := exp(-pow(r / 0.1, 2.0))
+			var v := (0.12 + arm * 0.9) * pow(1.0 - r, 0.9) * (1.0 - 0.85 * dust) + core
+			var q := int(v * 5.0 + (Flight.BAYER[(y % 4) * 4 + x % 4] + 0.5) / 16.0)
+			if q <= 0:
+				continue
+			var col: Color = PAL[mini(q, PAL.size()) - 1]
+			if core > 0.75:
+				col = Color("fff3c8")
+			elif core > 0.4:
+				col = Color("f2c14e")
+			elif core > 0.25:
+				col = Color("c9923a")
+			img.set_pixel(x, y, col)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1138
+	for i in 520:  # stars along the arms
+		var r := pow(rng.randf(), 0.8) * 0.95
+		var th := _arm_angle(rng.randi() % ARMS, r) + rng.randfn(0.0, 0.3 * (1.3 - r))
+		var p := Vector2i(roundi(c + cos(th) * r * c), roundi(c + sin(th) * r * c))
+		if p.x >= 0 and p.y >= 0 and p.x < GAL and p.y < GAL:
+			img.set_pixelv(p, [Color("cfe9ff"), Color("29bddb"), Color("f2e6b0"), Color("a58cff")][rng.randi() % 4])
+	for i in 90:  # faint field stars everywhere
+		img.set_pixel(rng.randi() % GAL, rng.randi() % GAL, Color(0.6, 0.65, 0.9, 0.5))
+	return img
+
+
+## A sparse set of bright stars; two seeds twinkle out of phase.
+static func sparkle_image(seed_: int) -> Image:
+	var img := Image.create(GAL, GAL, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77 * seed_
+	for i in 26:
+		var p := Vector2i(1 + rng.randi() % (GAL - 2), 1 + rng.randi() % (GAL - 2))
+		img.set_pixelv(p, Color.WHITE)
+		if i % 4 == 0:
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				img.set_pixelv(p + o, Color(0.7, 0.85, 1.0, 0.45))
+	return img
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -75,14 +172,14 @@ func _pick(id: StringName) -> void:
 		_say("Not charted yet")
 	else:
 		_dest = id
-		_hint.hide()
 		for c in _cards.get_children():
 			c.queue_free()
 		var ids := RouteData.routes_for(_from, id)
 		if ids.is_empty():
 			_say("No route from here - go via the chain")
 			return
-		_cards.show()
+		_hint.text = ""
+		_side.show()
 		for rid in ids:
 			_cards.add_child(_card(RouteData.load_route(rid)))
 	_map.queue_redraw()
@@ -92,28 +189,41 @@ func _pick(id: StringName) -> void:
 func _map_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed):
 		return
-	for id: StringName in RouteData.DESTS:
-		var c: Vector2 = RouteData.DESTS[id]["pos"] * _map.size
+	for id: StringName in _all_pos():
+		var c: Vector2 = _all_pos()[id] * _map.size
 		if absf(event.position.x - c.x) <= MARKER.x / 2.0 and absf(event.position.y - c.y) <= MARKER.y / 2.0:
 			_pick(id)
 			return
 
 
+func _all_pos() -> Dictionary:
+	var out := RouteData.DECOR.duplicate()
+	for id: StringName in RouteData.DESTS:
+		out[id] = RouteData.DESTS[id]["pos"]
+	return out
+
+
 func _say(t: String) -> void:
 	_dest = &""
-	_cards.hide()
+	_side.hide()
 	_hint.text = t
-	_hint.show()
 
 
 func _draw_map() -> void:
 	var font := ThemeDB.fallback_font
 	var a: Vector2 = RouteData.DESTS[_from]["pos"] * _map.size
-	for id: StringName in RouteData.neighbors(_from):  # dotted lines only along legs from here
+	for id: StringName in RouteData.neighbors(_from):  # curved hyperlanes only along legs from here; dashed if not charted yet
 		var c: Vector2 = RouteData.DESTS[id]["pos"] * _map.size
-		var n := int(a.distance_to(c) / 6.0)
+		var mid := a.lerp(c, 0.5) + (c - a).orthogonal() * 0.15
+		var ok := GameState.is_charted(id)
+		var n := int(a.distance_to(c) / 5.0)
 		for i in range(1, n):
-			_map.draw_circle(a.lerp(c, float(i) / n), 1.0, Color(COL_OK, 0.6))
+			if ok or (i / 3) % 2 == 0:
+				_map.draw_circle(a.lerp(mid, float(i) / n).lerp(mid.lerp(c, float(i) / n), float(i) / n), 1.0, Color(COL_OK, 0.7 if ok else 0.3))
+	for id: StringName in RouteData.DECOR:
+		var c: Vector2 = RouteData.DECOR[id] * _map.size
+		_map.draw_circle(c, 2.0, Color(COL_LOCK, 0.8))
+		_text(font, c + Vector2(-50, 14), "???", Color(COL_LOCK, 0.8))
 	for id: StringName in RouteData.DESTS:
 		var d: Dictionary = RouteData.DESTS[id]
 		var c: Vector2 = d["pos"] * _map.size
@@ -123,9 +233,14 @@ func _draw_map() -> void:
 		if id == _dest or id == _from:
 			_map.draw_arc(c, tex.get_size().x / 2.0 + 3.0, 0, TAU, 24, col, 1.5)
 		var text: String = d["name"] if charted else "???"
-		_map.draw_string(font, c + Vector2(-50, tex.get_size().y / 2.0 + 12), text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, col)
+		_text(font, c + Vector2(-50, tex.get_size().y / 2.0 + 12), text, col)
 		if id == _from:
-			_map.draw_string(font, c + Vector2(-50, -tex.get_size().y / 2.0 - 6), "You are here", HORIZONTAL_ALIGNMENT_CENTER, 100, 10, COL_SEL)
+			_text(font, c + Vector2(-50, -tex.get_size().y / 2.0 - 6), "You are here", COL_SEL)
+
+
+func _text(font: Font, pos: Vector2, text: String, col: Color) -> void:
+	_map.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, 4, Color(0.02, 0.03, 0.1, 0.95))
+	_map.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, 100, 10, col)
 
 
 func _card(r: RouteData) -> Control:
@@ -156,6 +271,8 @@ func _label(t: String) -> Label:
 	var l := Label.new()
 	l.text = t
 	l.add_theme_font_size_override("font_size", 10)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
 
 
