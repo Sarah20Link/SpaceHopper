@@ -16,6 +16,10 @@ var flags: Dictionary = {}  # story/area flags, collected pickup ids
 var claimed: Array[StringName] = []  # planet ids whose boss is beaten
 var location: StringName = &"mars_dock"  # "mars_dock" | "phobos_dock"
 var settings: Dictionary = {}  # planet_scheme: int, sfx_volume: float, left_handed: bool, show_fps: bool
+## Mock monetization (see Monetization). Kept across new_game(): a purchase and today's caps are not story progress.
+var ad_free: bool = false
+var ad_day: String = ""  # calendar date the counts belong to, "YYYY-MM-DD"
+var ad_counts: Dictionary = {}  # offer kind (String) -> rewards granted on ad_day
 ## True once new_game() or a successful load; Platform only saves then.
 var in_progress: bool = false
 
@@ -220,12 +224,20 @@ func repair_shield(points: float, use_rp: bool) -> bool:
 	return true
 
 
+## Adds `fraction` of max shield (capped at max).
+func restore_shield(fraction: float) -> void:
+	var mx: float = ship_stats().shield_max
+	shield = minf(shield + mx * fraction, mx)
+	changed.emit()
+
+
 func to_dict() -> Dictionary:
 	return {"rp": rp, "materials": materials, "shield": shield, "owned_parts": owned_parts,
 		"loadout": loadout, "abilities": abilities, "flags": flags, "claimed": claimed,
-		"location": location, "settings": settings}
+		"location": location, "settings": settings, "ad_free": ad_free, "ad_day": ad_day, "ad_counts": ad_counts}
 
 
+const AD_KINDS: Array[String] = ["arrival", "repair"]
 const PLANETS: Array[StringName] = [&"mars", &"kryo", &"verdance"]
 const DOCKS: Array[StringName] = [&"mars_dock", &"phobos_dock", &"ice_dock", &"verdant_dock"]
 const FIELD_TYPES := {"rp": TYPE_FLOAT, "materials": TYPE_DICTIONARY, "shield": TYPE_FLOAT, "owned_parts": TYPE_ARRAY,
@@ -272,6 +284,15 @@ func from_dict(d: Dictionary) -> bool:
 		settings[k] = d.settings[k]
 	for k in ["left_handed", "show_fps"]:
 		settings[k] = typeof(settings.get(k)) == TYPE_BOOL and settings[k]  # anything but a real bool is off
+	ad_free = typeof(d.get("ad_free")) == TYPE_BOOL and d.ad_free
+	var day: Variant = d.get("ad_day")
+	ad_day = day if typeof(day) == TYPE_STRING and (day as String).length() == 10 else ""
+	ad_counts = {}
+	var counts: Variant = d.get("ad_counts")
+	if counts is Dictionary:
+		for k: String in AD_KINDS:
+			if typeof(counts.get(k)) in [TYPE_INT, TYPE_FLOAT]:
+				ad_counts[k] = maxi(int(counts[k]), 0)
 	shield = clampf(float(d.get("shield", 0.0)), 0.0, ship_stats().shield_max)
 	changed.emit()
 	return true

@@ -9,6 +9,8 @@ const DESC := [
 ]
 
 var _desc: Label
+var _ads_btn: Button
+var _confirm: VBoxContainer
 
 
 func _ready() -> void:
@@ -50,7 +52,24 @@ func _ready() -> void:
 	s.value_changed.connect(_set_volume)
 	s.drag_ended.connect(func(_changed: bool) -> void: _commit())
 	add_child(s)
-	add_child(UiUtil.button("Close", _close, 100))
+	add_child(UiUtil.label("No tracking. Ads are optional.", &"Hint"))
+	_ads_btn = UiUtil.button("", _ask_ads)
+	_ads_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var bottom := HBoxContainer.new()
+	bottom.add_child(_ads_btn)
+	bottom.add_child(UiUtil.button("Close", _close, 80))
+	add_child(bottom)
+	_confirm = VBoxContainer.new()  # replaces the whole body while open: the panel must fit 270 px
+	var msg := UiUtil.label("This is a mock purchase: nothing is charged. It only switches the pretend ads off, so rewards arrive instantly.", &"Hint")
+	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_confirm.add_child(msg)
+	var yn := HBoxContainer.new()
+	yn.add_child(UiUtil.button("OK", _toggle_ads, 80))
+	yn.add_child(UiUtil.button("Cancel", _show_body.bind(true), 80))
+	_confirm.add_child(yn)
+	add_child(_confirm)
+	_show_body(true)
+	_update_ads()
 
 
 const MIN_H := 24.0
@@ -59,6 +78,26 @@ const MIN_H := 24.0
 func _close() -> void:
 	_commit()  # catches keyboard slider changes, which fire no drag_ended
 	closed.emit()
+
+
+func _update_ads() -> void:
+	_ads_btn.text = "Ads removed (mock): tap to restore" if GameState.ad_free else "Remove ads (mock purchase)"
+
+
+func _show_body(on: bool) -> void:
+	for c in get_children():
+		c.visible = c == get_child(0) or (c != _confirm) == on  # heading always
+
+
+func _ask_ads() -> void:
+	_show_body(false)
+
+
+func _toggle_ads() -> void:
+	Monetization.set_ad_free(not GameState.ad_free)
+	_show_body(true)
+	_update_ads()
+	_commit()
 
 
 func _set_scheme(i: int) -> void:

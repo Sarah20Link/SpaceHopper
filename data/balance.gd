@@ -16,3 +16,12 @@ class_name Balance extends Resource
 @export var shield_repair_rp_per_point: float = 2.0
 @export_group("Pilot")
 @export var pilot_max_hp: int = 5
+@export_group("Ads (mock)")
+## Daily caps per offer kind, reset by calendar date.
+@export var ad_cap_arrival: int = 5
+@export var ad_cap_repair: int = 3
+## Arrival bonus multiplier after an optional ad.
+@export var ad_arrival_mult: int = 2
+## Fraction of max shield restored after an optional ad.
+@export var ad_repair_fraction: float = 0.5
+@export var ad_mock_seconds: float = 3.0

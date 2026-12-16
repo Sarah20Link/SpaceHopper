@@ -29,6 +29,9 @@ Functions:
 Flight routes: `RouteData.LEGS` legs Mars-Phobos, Phobos-Kryo, Phobos-Verdance (Phobos hub); `RouteData.DECOR` = unreachable uncharted map dots; `RouteData.routes_for(a, b)` -> route ids for a leg (either direction), `neighbors(dock)`, `dest_for(from, to)` (falls back to first neighbour). Route .tres flags: weaver_interval, dark_matter, black_hole (+black_interval). Black hole: `Flight.hole_pull()`, tuned by hole_* exports in flight.gd. Dock names in `RouteData.DOCK_NAMES`; dock sky in `Dock.SKIES`.
 Flight code: set `GameState.shield` directly when it takes damage, then call SaveService.save_game() on arrival.
 
+## Monetization (autoload, MOCK, see docs/monetization.md)
+`can_offer(kind) -> bool` (kind &"arrival"|&"repair": known, today's count < cap, no ad open), `show_rewarded(kind)` (mock overlay, or instant when ad_free; nothing if capped), signals `reward_granted(kind)` / `reward_skipped(kind)` (callers apply the reward, then save), `set_ad_free(on)`, `used(kind)`, `cap(kind)`, `date_override` (tests). Saved in GameState: `ad_free:bool`, `ad_day:String`, `ad_counts:Dictionary`; kept across new_game(), sanitised in from_dict. `GameState.restore_shield(fraction)`. Balance: ad_cap_arrival, ad_cap_repair, ad_arrival_mult, ad_repair_fraction, ad_mock_seconds.
+
 ## SaveService (autoload)
 save_game() -> bool; load_game() -> bool (main, then .bak; false = caller calls GameState.new_game());
 has_save() -> bool; delete_save() -> void; migrate(d) -> Dictionary ({} if saved by a newer build: load_game then returns false, files kept). Failed writes delete the .tmp, keep old files, return false. File: user://save.json (+.bak).

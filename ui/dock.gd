@@ -23,6 +23,7 @@ var _slider: HSlider
 var _amount_text: Label
 var _pay: Array[Button] = []
 var _pay_msg: Array[Label] = []
+var _ad_btn: Button
 
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func _ready() -> void:
 	body.add_child(_left())
 	body.add_child(_right())
 	GameState.changed.connect(_refresh)
+	Monetization.reward_granted.connect(_on_reward)
 	_refresh()
 	if GameState.all_claimed() and not GameState.get_flag(&"ending_seen"):
 		_ending()
@@ -129,7 +131,6 @@ func _left() -> Control:
 	stage.add_child(ship)
 	_tint_ship(ship)
 	GameState.changed.connect(_tint_ship.bind(ship))
-	GameState.changed.connect(func() -> void: ship.texture = Art.texture(GameState.ship_art(true)))
 	c.add_child(stage)
 	var explore := UiUtil.button("Explore", _explore)
 	explore.visible = PlanetData.for_dock(GameState.location) != null
@@ -145,7 +146,8 @@ func _left() -> Control:
 
 
 ## Same paint tint as in flight (flight.gd _build_ship), so equipping paint shows here.
-func _tint_ship(ship: Sprite2D) -> void:
+func _tint_ship(ship: Sprite2D) -> void:  # bound method: auto-disconnects when the dock is freed
+	ship.texture = Art.texture(GameState.ship_art(true))
 	ship.modulate = Color.WHITE.lerp(GameState.ship_stats().paint_color, 0.25)
 
 
@@ -228,7 +230,15 @@ func _make_repair() -> VBoxContainer:
 		_pay.append(b)
 		_pay_msg.append(m)
 	v.add_child(cols)
+	_ad_btn = UiUtil.button("", func() -> void: Monetization.show_rewarded(&"repair"))
+	v.add_child(_ad_btn)
 	return v
+
+
+func _on_reward(kind: StringName) -> void:
+	if kind == &"repair":
+		GameState.restore_shield(GameState.balance.ad_repair_fraction)
+		SaveService.save_game()
 
 
 func _points() -> float:
@@ -241,6 +251,8 @@ func _update_repair() -> void:
 	_full_msg.visible = full
 	_amount_row.visible = not full
 	_pay[0].get_parent().get_parent().visible = not full
+	_ad_btn.visible = not full and Monetization.can_offer(&"repair")
+	_ad_btn.text = "%s restore %d%% shield" % ["Optional:" if GameState.ad_free else "Watch a short ad:", roundi(GameState.balance.ad_repair_fraction * 100)]
 	if full:
 		return
 	_amount_text.text = "%d / %d" % [roundi(_slider.value), ceili(missing)]

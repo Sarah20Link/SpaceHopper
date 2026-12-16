@@ -82,6 +82,8 @@ var _pause_btn: Button
 var _pause_menu: Control
 var _card: PanelContainer
 var _card_label: Label
+var _offer_btn: Button  # optional arrival-bonus ad
+var _go_btn: Button  # only shown with the offer; otherwise the card closes by itself
 var _zones: Array[DarkZone] = []
 var _holes: Array[BlackHole] = []
 var hole_cd := 5.0
@@ -304,6 +306,15 @@ func _build_hud() -> void:
 	_card_label = Label.new()
 	_card_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_card.get_child(0).add_child(_card_label)
+	_offer_btn = Button.new()
+	_offer_btn.text = ("Double the RP bonus" if gs.ad_free else "Watch a short ad: double this flight's RP bonus")
+	_offer_btn.pressed.connect(_offer)
+	_go_btn = Button.new()
+	_go_btn.text = "Continue"
+	for b: Button in [_offer_btn, _go_btn]:
+		b.custom_minimum_size.y = 28
+		b.hide()
+		_card.get_child(0).add_child(b)
 	_card.hide()
 	_update_hud()
 
@@ -599,14 +610,39 @@ func _finish(arrived: bool) -> void:
 	if arrived:
 		gs.location = dest
 		_sfx(&"sfx_arrive")
-		_card_label.text = "Arrived at %s\nRP collected  +%d\nArrival bonus  +%d\nTotal  +%d" % [RouteData.DOCK_NAMES[dest], rp, bonus, rp + bonus]
+		_card_label.text = _arrived_text(bonus)
 	else:
 		_card_label.text = "Towed back to %s\nRP kept  +%d\nArrival bonus lost" % [RouteData.DOCK_NAMES[from], rp]
 	get_node("/root/SaveService").save_game()
 	_card.show()
 	_update_hud()
-	await get_tree().create_timer(end_card_time).timeout
+	if arrived and Monetization.can_offer(&"arrival"):
+		_offer_btn.show()  # optional: wait for Continue instead of the timer, nothing is lost by skipping
+		_go_btn.show()
+		await _go_btn.pressed
+	else:
+		await get_tree().create_timer(end_card_time).timeout
 	Scenes.go(get_tree(), Scenes.DOCK)
+
+
+func _arrived_text(bonus: int) -> String:
+	return "Arrived at %s\nRP collected  +%d\nArrival bonus  +%d\nTotal  +%d" % [RouteData.DOCK_NAMES[dest], rp, bonus, rp + bonus]
+
+
+func _offer() -> void:
+	_offer_btn.disabled = true
+	Monetization.reward_granted.connect(_on_reward, CONNECT_ONE_SHOT)
+	Monetization.show_rewarded(&"arrival")
+
+
+func _on_reward(kind: StringName) -> void:
+	if kind != &"arrival":
+		return
+	var bonus: int = gs.balance.rp_arrival_bonus
+	gs.add_rp(bonus * (gs.balance.ad_arrival_mult - 1))
+	_card_label.text = _arrived_text(bonus * gs.balance.ad_arrival_mult)
+	_offer_btn.hide()
+	get_node("/root/SaveService").save_game()
 
 
 func _update_hud() -> void:
