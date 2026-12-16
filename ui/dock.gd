@@ -31,7 +31,9 @@ func _ready() -> void:
 	UiUtil.background(self, SKIES.get(GameState.location, &"space_far"))
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 4)
-	UiUtil.safe_box(self).add_child(page)
+	var box := UiUtil.safe_box(self)
+	Monetization.banner_for(box)
+	box.add_child(page)
 	page.add_child(_header())
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL

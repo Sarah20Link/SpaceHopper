@@ -31,3 +31,10 @@ Format: date — decision — why. (P) = proposed, awaiting approval.
 
 ## 2026-12-15 — Pickup and gate flags are per planet
 Flags are `pickup_<planet>_<marker>_<x>_<y>` and `gate_<planet>_<glyph>_<x>_<y>` (Kryo and Verdance shared cells). Old pre-M4 saves re-spawn pickups once and the heat curtain re-opens on touch: accepted before release. Stable pickup names are still needed before the first public release.
+
+## 2026-12-16 — Monetization: ads for revenue (user decision)
+- Fullscreen (interstitial) video ads after mission completion only (flight arrival, boss claim), never during play, frequency-capped. Banners on menu screens (dock, galaxy map), never in flight or on planets.
+- Optional rewarded ads stay. "Remove ads" one-time purchase, $2.99 (common price for this tier); it removes interstitials and banners.
+- Age rating target 12+ (keeps out of Families-policy ad rules).
+- Purchases later via RevenueCat + Supabase backend (not now). Real ad SDK needs user approval + their ad account before install.
+- Replaces "optional rewarded ads only" from the original brief.

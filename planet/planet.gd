@@ -13,6 +13,7 @@ const BG_Y := 0.08  ## vertical camera factor for backdrops, clamped so mesas st
 
 var data: PlanetData
 var _flag_boss: StringName
+var _claimed_now := false
 var _map: Dictionary
 var _walls := TileMapLayer.new()
 var _pilot: Pilot
@@ -81,6 +82,8 @@ func _board() -> void:
 		return
 	_leaving = true
 	SaveService.save_game()
+	if _claimed_now:  # boss beaten this visit: mission over
+		await Monetization.mission_done()
 	Scenes.go(get_tree(), Scenes.DOCK)
 
 
@@ -315,6 +318,7 @@ func _on_boss_defeated() -> void:
 	GameState.add_rp(GameState.balance.rp_boss)
 	GameState.set_flag(_flag_boss)
 	GameState.claim_planet(data.id)
+	_claimed_now = true
 	_set_lock(false)
 	_hud.set_boss(0, 1, false)
 	_hud.banner("%s defeated: +%d RP" % [data.boss_name, GameState.balance.rp_boss], 4.0)

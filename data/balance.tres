@@ -18,3 +18,6 @@ ad_cap_repair = 3
 ad_arrival_mult = 2
 ad_repair_fraction = 0.5
 ad_mock_seconds = 3.0
+ad_cap_interstitial = 6
+ad_interstitial_interval = 180.0
+ad_interstitial_seconds = 5.0

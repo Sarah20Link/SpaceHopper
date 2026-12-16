@@ -5,7 +5,7 @@ Read `docs/status.md` first; design in `docs/design.md`; decisions in `docs/deci
 
 ## Rules
 - Scope is fixed (3 planets + 3 bosses, 4 flights, 2 hulls, ~10 parts). New ideas go to `docs/ideas.md`, not the code.
-- Fair F2P: no loot boxes, energy, timers, pay-to-win, forced or interrupting ads.
+- Fair F2P: no loot boxes, energy, timers, pay-to-win. Ads never during play: interstitials only after mission completion (capped), banners only on menu screens (docs/decisions.md 2026-12-16).
 - No real SDKs, analytics, tracking or external services without explicit user approval.
 - Do not install software or addons without approval.
 - Never overwrite or delete `assets/custom/`. Generated art goes to `assets/generated/` via scripts in `tools/art/`.

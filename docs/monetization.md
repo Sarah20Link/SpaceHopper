@@ -1,40 +1,33 @@
-# Monetization (M6) - MOCK ONLY
+# Monetization - MOCK ONLY
 
-Nothing is enabled. No SDK, no network, no analytics, no ad/device ids; nothing leaves the device.
+Ads are the revenue plan (decisions.md 2026-12-16). Nothing real is enabled: no SDK, no network, no ad/device ids.
 
-## What is mocked
-- `Monetization` autoload: `can_offer(kind)`, `show_rewarded(kind)`, signals `reward_granted` / `reward_skipped`.
-- The "ad" is `ui/ad_mock.gd`: full-screen "Sponsored message (mock)", 3 s countdown, then Close grants the reward.
-  Skip before the end (or Android back) = no reward, no cap used.
-- `GameState.ad_free` (Settings > "Remove ads (mock purchase)", confirm text says nothing is charged):
-  rewards are granted instantly, same daily caps, no overlay.
-- Offers (all optional, player-initiated, never at game start, no timers or pressure wording):
-  1. Flight arrival card: "Watch a short ad: double this flight's RP bonus" (cap 5/day). The card waits for
-     Continue only while this offer is available; otherwise it closes by itself as before.
-  2. Dock repair tab: "Watch a short ad: restore 50% shield" (cap 3/day, only if shield < max).
-  No offer after a death/tow-back, ever.
-- Daily caps: `GameState.ad_day` + `ad_counts` (saved, validated in `from_dict`), reset by calendar date.
-  The device clock is trusted (a clock change resets caps; nothing real is at stake).
-- Numbers (caps, x2, 50%, 3 s) live in `data/balance.tres` (Ads group).
+## Structure
+- `Monetization` autoload = the only API (rules, caps, ad_free). It shows things through
+  `autoload/ad_provider_mock.gd` (`is_busy`, `show_rewarded`, `show_interstitial`, `show_banner`, `hide_banner`,
+  signal `finished(completed)`). A real AdMob plugin replaces that one script.
+- `ui/ad_mock.gd` = the mock fullscreen overlay.
 
-## Fairness rules
-- The game is balanced as if ads do not exist: every reward is a small convenience (a flight bonus is 10 RP,
-  a repair can always be paid with iron or RP). Nothing is gated behind an ad.
-- No loot boxes, energy, timers, pay-to-win, interstitials, forced or interrupting ads.
-- Ad-free gives the same rewards, never more.
+## Placements (all numbers in `data/balance.tres`, Ads group)
+- Interstitial (fullscreen): only after a mission: flight arrival (after the card, before the dock) and boss claim
+  (when boarding the ship). Never during play, never on mission 1 of a save, not on tow-backs, skipped when a
+  rewarded arrival ad was just watched. Min 180 s since the last one, max 6/day. Mock: "Ad (mock interstitial)",
+  Close after a 5 s countdown (no early exit).
+- Banner: dock and galaxy map only. Never flight, planet, intro, title, ending. Layout reserves the strip, so it
+  covers no button (checked at 16:9 and 20:9). Mock is 200x24 viewport px; the real AdMob banner is 320x50 dp.
+- Rewarded (optional, player-initiated): arrival "double RP bonus" (5/day), repair "restore 50% shield" (3/day).
+- Remove ads: $2.99 one-time (`Monetization.AD_FREE_PRICE`), Settings. Removes interstitials and banners;
+  rewarded ads then grant instantly. Mock: nothing is charged.
+- Caps are per calendar day (`GameState.ad_counts`); the mission counter is flag `ad_missions`.
 
-## Before any real integration (needs explicit user approval)
-- SDK choice (open): Google AdMob, Unity LevelPlay, AppLovin MAX, or none (keep ad-free purchase only).
-  Godot needs a community plugin per platform, i.e. a new addon + native build changes.
-- Consent: GDPR/EEA via Google UMP (or the SDK's CMP) before the first ad request; UK/US state laws as applicable.
-- COPPA / Families Policy / age rating: **open question - target age rating?** (12+ suggested). If the game is
-  child-directed or "mixed audience" the Families Program applies: certified ad SDKs only, no personalised ads.
-- Privacy policy URL (store requirement) covering ads, consent and data the SDK collects.
-- Play Console Data safety form and App Store privacy labels must match the SDK's real behaviour.
-- iOS: avoid ATT by serving non-personalised ads only (no tracking, no IDFA request).
-- Real purchase for ad-free: Play Billing / StoreKit (or RevenueCat); restore-purchases button required on iOS.
+## Fairness
+Nothing is gated behind an ad; no loot boxes, energy, timers or pay-to-win. Target age rating 12+.
+Purchases later via RevenueCat + Supabase (not now).
 
-## Open questions for the user
-1. Real ads at all, or ad-free-only monetization (cosmetics/donation)?
-2. Target age rating (12+?) and whether to join Families.
-3. Price for the ad-free unlock.
+## Real AdMob step needs from the user
+1. AdMob account, app id (per platform), ad unit ids (banner, interstitial, rewarded).
+2. Install a Godot AdMob Android plugin (new addon + export template changes: needs approval).
+3. Google UMP consent form for EEA/UK before the first ad request; non-personalised if declined.
+4. Privacy policy URL covering ads and consent.
+5. Play Data safety: ads collect/share device ids (advertising id) and usage data; iOS privacy labels to match.
+6. Test ids during development; real ids only in release builds.

@@ -26,6 +26,7 @@ func _ready() -> void:
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var box := UiUtil.safe_box(self)
+	Monetization.banner_for(box)
 	var row := HBoxContainer.new()  # the route cards take a side column, so the map just narrows and never hides a marker
 	row.add_theme_constant_override("separation", 6)
 	box.add_child(row)

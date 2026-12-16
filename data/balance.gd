@@ -25,3 +25,7 @@ class_name Balance extends Resource
 ## Fraction of max shield restored after an optional ad.
 @export var ad_repair_fraction: float = 0.5
 @export var ad_mock_seconds: float = 3.0
+## Fullscreen interstitial after a mission: daily cap, min seconds since the last one, mock close countdown.
+@export var ad_cap_interstitial: int = 6
+@export var ad_interstitial_interval: float = 180.0
+@export var ad_interstitial_seconds: float = 5.0

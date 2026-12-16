@@ -40,18 +40,75 @@ func test_mock_ad_skip_and_complete() -> void:
 	_reset("2030-01-01")
 	var log := _spy()
 	Monetization.show_rewarded(&"repair")
-	runner.check(Monetization._ad != null and log.is_empty(), "overlay shown, no reward yet")
+	runner.check(Monetization._p._ad != null and log.is_empty(), "overlay shown, no reward yet")
 	runner.check(not Monetization.can_offer(&"repair"), "no second ad while one is open")
-	Monetization._ad.done.emit(false)
+	Monetization._p._ad.done.emit(false)
 	runner.check(log == ["srepair"] and GameState.ad_counts.is_empty(), "skip: no reward, no count")
 	Monetization.show_rewarded(&"repair")
-	Monetization._ad.done.emit(true)
+	Monetization._p._ad.done.emit(true)
 	runner.check(log == ["srepair", "grepair"] and GameState.ad_counts["repair"] == 1, "finish: reward and count")
 	_reset("")
 	for c in Monetization.reward_granted.get_connections():
 		Monetization.reward_granted.disconnect(c.callable)
 	for c in Monetization.reward_skipped.get_connections():
 		Monetization.reward_skipped.disconnect(c.callable)
+
+
+func _quiet() -> void:
+	_reset("")
+	GameState.flags.erase(&"ad_missions")
+	Monetization.last_interstitial_ms = -1
+	Monetization._rewarded_arrival = false
+	if Monetization._p._ad != null:
+		Monetization._p._ad.free()
+		Monetization._p._ad = null
+
+
+func test_interstitial_rules() -> void:
+	_reset("2030-01-01")
+	_quiet()
+	Monetization.date_override = "2030-01-01"
+	Monetization.mission_done()
+	runner.check(not Monetization._p.is_busy(), "never on the first mission")
+	Monetization.mission_done()
+	runner.check(Monetization._p.is_busy() and Monetization._p._ad.interstitial, "second mission shows one")
+	runner.check(GameState.ad_counts["interstitial"] == 1, "counted")
+	runner.check(not Monetization.can_offer(&"arrival"), "no rewarded on top of it")
+	Monetization._p._ad.done.emit(true)
+	Monetization.mission_done()
+	runner.check(not Monetization._p.is_busy(), "min interval blocks the next")
+	Monetization.last_interstitial_ms = Time.get_ticks_msec() - int(GameState.balance.ad_interstitial_interval * 1000.0) - 1
+	Monetization.mission_done()
+	runner.check(Monetization._p.is_busy(), "interval passed: shows again")
+	Monetization._p._ad.done.emit(true)
+	GameState.ad_counts["interstitial"] = GameState.balance.ad_cap_interstitial
+	Monetization.last_interstitial_ms = -1
+	Monetization.mission_done()
+	runner.check(not Monetization._p.is_busy(), "daily cap blocks")
+	_quiet()
+
+
+func test_interstitial_skips() -> void:
+	_reset("2030-01-01")
+	_quiet()
+	Monetization.date_override = "2030-01-01"
+	GameState.set_flag(&"ad_missions", 5)
+	Monetization._rewarded_arrival = true  # rewarded arrival ad just watched
+	Monetization.mission_done()
+	runner.check(not Monetization._p.is_busy() and not Monetization._rewarded_arrival, "rewarded just watched: skip once")
+	GameState.ad_free = true
+	Monetization.mission_done()
+	runner.check(not Monetization._p.is_busy(), "ad_free: no interstitial")
+	var box := MarginContainer.new()
+	Monetization.banner_for(box)
+	runner.check(box.get_theme_constant("margin_bottom") == 0 and not Monetization._p._banner, "ad_free: no banner, no reserved space")
+	GameState.ad_free = false
+	Monetization.banner_for(box)
+	runner.check(Monetization._p._banner.visible and box.get_theme_constant("margin_bottom") > 0, "banner shown + space reserved")
+	Monetization.set_ad_free(true)
+	runner.check(not Monetization._p._banner.visible, "ad_free hides banner")
+	box.free()
+	_quiet()
 
 
 func test_restore_shield() -> void:

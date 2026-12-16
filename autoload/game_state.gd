@@ -237,7 +237,7 @@ func to_dict() -> Dictionary:
 		"location": location, "settings": settings, "ad_free": ad_free, "ad_day": ad_day, "ad_counts": ad_counts}
 
 
-const AD_KINDS: Array[String] = ["arrival", "repair"]
+const AD_KINDS: Array[String] = ["arrival", "repair", "interstitial"]
 const PLANETS: Array[StringName] = [&"mars", &"kryo", &"verdance"]
 const DOCKS: Array[StringName] = [&"mars_dock", &"phobos_dock", &"ice_dock", &"verdant_dock"]
 const FIELD_TYPES := {"rp": TYPE_FLOAT, "materials": TYPE_DICTIONARY, "shield": TYPE_FLOAT, "owned_parts": TYPE_ARRAY,

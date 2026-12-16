@@ -622,6 +622,8 @@ func _finish(arrived: bool) -> void:
 		await _go_btn.pressed
 	else:
 		await get_tree().create_timer(end_card_time).timeout
+	if arrived:
+		await Monetization.mission_done()
 	Scenes.go(get_tree(), Scenes.DOCK)
 
 

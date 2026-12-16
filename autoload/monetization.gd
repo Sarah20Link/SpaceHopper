@@ -5,12 +5,23 @@ extends Node
 signal reward_granted(kind: StringName)
 signal reward_skipped(kind: StringName)
 
-const AdMock := preload("res://ui/ad_mock.gd")
+const Provider := preload("res://autoload/ad_provider_mock.gd")
+## One place for the price; real price comes from the store later (RevenueCat).
+const AD_FREE_PRICE := "$2.99"
 
 ## Tests set a fixed "YYYY-MM-DD"; empty = system date.
 var date_override := ""
-var _layer: CanvasLayer
-var _ad: Control
+## msec (Time.get_ticks_msec) of the last interstitial; -1 = none yet this session.
+var last_interstitial_ms := -1
+var _p: Node
+var _kind: StringName
+var _rewarded_arrival := false  # an arrival ad was just watched: skip this arrival's interstitial
+
+
+func _ready() -> void:
+	_p = Provider.new()
+	add_child(_p)
+	_p.finished.connect(_on_done)
 
 
 func today() -> String:
@@ -32,40 +43,67 @@ func used(kind: StringName) -> int:
 
 
 func can_offer(kind: StringName) -> bool:
-	return String(kind) in GameState.AD_KINDS and _ad == null and used(kind) < cap(kind)
+	return String(kind) in GameState.AD_KINDS and not _p.is_busy() and used(kind) < cap(kind)
 
 
 func set_ad_free(on: bool) -> void:
 	GameState.ad_free = on
+	if on:
+		_p.hide_banner()
 	GameState.changed.emit()
 
 
 ## Mock ad (or instant grant when ad_free). Emits reward_granted or reward_skipped; nothing if capped.
 func show_rewarded(kind: StringName) -> void:
-	if not can_offer(kind):
+	if kind == &"interstitial" or not can_offer(kind):
 		return
 	if GameState.ad_free:
 		_grant(kind)
 		return
-	if _layer == null:
-		_layer = CanvasLayer.new()
-		_layer.layer = 100
-		_layer.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(_layer)
-	_ad = AdMock.new()
-	_ad.done.connect(_on_done.bind(kind))
-	_layer.add_child(_ad)
+	_kind = kind
+	_p.show_rewarded()
 
 
-func _on_done(completed: bool, kind: StringName) -> void:
-	_ad.queue_free()
-	_ad = null
+func _on_done(completed: bool) -> void:
+	if _kind == &"interstitial":
+		return  # counted when shown, nothing to grant
 	if completed:
-		_grant(kind)
+		_grant(_kind)
 	else:
-		reward_skipped.emit(kind)
+		reward_skipped.emit(_kind)
+
+
+## Call when a mission ends (flight arrival, boss claim), before leaving for the dock.
+## Awaitable: returns when no interstitial is showing. Rules: never the first mission, never ad_free,
+## not right after a rewarded arrival ad, min interval + daily cap from balance.
+func mission_done() -> void:
+	var n: int = int(GameState.get_flag(&"ad_missions")) + 1
+	GameState.set_flag(&"ad_missions", n)
+	var skip := _rewarded_arrival
+	_rewarded_arrival = false
+	var gap: float = GameState.balance.ad_interstitial_interval * 1000.0
+	if skip or n <= 1 or GameState.ad_free or not can_offer(&"interstitial"):
+		return
+	if last_interstitial_ms >= 0 and Time.get_ticks_msec() - last_interstitial_ms < gap:
+		return
+	last_interstitial_ms = Time.get_ticks_msec()
+	GameState.ad_counts["interstitial"] = used(&"interstitial") + 1
+	_kind = &"interstitial"
+	_p.show_interstitial()
+	await _p.finished
+
+
+## Menu screens: reserves bottom space in `box` and shows the banner until `box` leaves the tree.
+## No banner (and no space) when ad_free.
+func banner_for(box: MarginContainer) -> void:
+	if GameState.ad_free:
+		return
+	box.add_theme_constant_override("margin_bottom", box.get_theme_constant("margin_bottom") + int(Provider.BANNER.y) + 2)
+	_p.show_banner()
+	box.tree_exiting.connect(_p.hide_banner)
 
 
 func _grant(kind: StringName) -> void:
 	GameState.ad_counts[String(kind)] = used(kind) + 1
+	_rewarded_arrival = kind == &"arrival"
 	reward_granted.emit(kind)

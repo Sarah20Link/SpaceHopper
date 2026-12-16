@@ -52,7 +52,7 @@ func _ready() -> void:
 	s.value_changed.connect(_set_volume)
 	s.drag_ended.connect(func(_changed: bool) -> void: _commit())
 	add_child(s)
-	add_child(UiUtil.label("No tracking. Ads are optional.", &"Hint"))
+	add_child(UiUtil.label("No tracking. Ads: after missions and on menus.", &"Hint"))
 	_ads_btn = UiUtil.button("", _ask_ads)
 	_ads_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var bottom := HBoxContainer.new()
@@ -60,7 +60,7 @@ func _ready() -> void:
 	bottom.add_child(UiUtil.button("Close", _close, 80))
 	add_child(bottom)
 	_confirm = VBoxContainer.new()  # replaces the whole body while open: the panel must fit 270 px
-	var msg := UiUtil.label("This is a mock purchase: nothing is charged. It only switches the pretend ads off, so rewards arrive instantly.", &"Hint")
+	var msg := UiUtil.label("Mock purchase: nothing is charged. The real purchase (" + Monetization.AD_FREE_PRICE + ") comes later through the store. This only switches the pretend ads off.", &"Hint")
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_confirm.add_child(msg)
 	var yn := HBoxContainer.new()
@@ -81,7 +81,7 @@ func _close() -> void:
 
 
 func _update_ads() -> void:
-	_ads_btn.text = "Ads removed (mock): tap to restore" if GameState.ad_free else "Remove ads (mock purchase)"
+	_ads_btn.text = "Ads removed (mock): tap to restore" if GameState.ad_free else "Remove ads - %s (mock)" % Monetization.AD_FREE_PRICE
 
 
 func _show_body(on: bool) -> void:
