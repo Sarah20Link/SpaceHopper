@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** M4 content complete (v0.4.0-m4) + galaxy map rework + M6 monetization mock (no SDK, see docs/monetization.md). Next: playtest (docs/playtest.md), then balance; M7 store prep needs user decisions.
+**Phase:** M7 Android store prep done (release AAB preset, store docs, graphics in store/android). Real AdMob with test ids. Waiting on user: Play account, keystore, AdMob ids, privacy-policy hosting, playtest (docs/release.md).
 **Last update:** 2026-12-15
 
 ## Done
