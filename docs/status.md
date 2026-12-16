@@ -24,6 +24,7 @@
 
 ## Needs user
 - Real-device test when a borrowed or test Android phone is available.
+- Store release (see docs/release.md): Play developer account, release keystore, real AdMob ids, hosted privacy policy URL, 12-tester closed test.
 
 ## Feedback round 2 (2026-12-15)
 Easier Rust Warden, bigger arena, Mars Outskirts map doubled, galaxy map on Launch.
