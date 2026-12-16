@@ -1,6 +1,6 @@
 # Status
 
-**Phase:** M4 content complete (v0.4.0-m4): 3 planets + 3 bosses, 4 flights, galaxy map, 2 hulls, 11 parts, ending. Not yet human-played; playtest (docs/playtest.md) next, then balance.
+**Phase:** M4 content complete (v0.4.0-m4) + galaxy map rework + M6 monetization mock (no SDK, see docs/monetization.md). Next: playtest (docs/playtest.md), then balance; M7 store prep needs user decisions.
 **Last update:** 2026-12-15
 
 ## Done
